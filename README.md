@@ -12,3 +12,6 @@ Data comes from the community [deadlock-api.com](https://deadlock-api.com). The 
 
 ## Releasing an update
 Bump `APP_VERSION` in `index.html` and `version` in `version.json` to the same new value, then push to `main`. Open pages show an "Update now" banner within 30 minutes.
+
+## Licence
+© 2026 Gutter-Runer. All rights reserved. The code is visible so the app can be hosted, but it may not be copied, modified or re-hosted without permission. See [LICENSE](LICENSE).
