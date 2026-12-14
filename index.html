@@ -222,69 +222,217 @@ tr.click{cursor:pointer}
 .lobbyline{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:var(--parch);margin-top:4px;letter-spacing:.04em}
 @media (max-width:900px){.rankcheck{grid-template-columns:1fr}}
 @media (max-width:800px){.rating{grid-template-columns:1fr}.profile{grid-template-columns:auto 1fr}}
+
+/* ================= v3: dashboard layout ================= */
+:root{--parch-dim:#bdb49c;--line:#3f5146;--side:236px}
+.app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,#101a17,#0b1211);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 14px;gap:6px}
+aside .brandrow{display:flex;align-items:center;gap:10px;padding:0 4px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+aside .brandrow svg{width:38px;height:38px;flex:none}
+aside .brandrow b{font-family:Cinzel,serif;font-weight:900;letter-spacing:.2em;color:var(--brass-hi);font-size:18px}
+aside .brandrow small{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--parch-dim);font-size:13px;letter-spacing:.02em}
+aside .sect{font-size:11px;letter-spacing:.25em;color:var(--brass);text-transform:uppercase;margin:12px 6px 4px}
+aside nav{display:flex;flex-direction:column;gap:3px}
+aside nav button{clip-path:none;text-align:left;display:flex;align-items:center;gap:12px;background:transparent;border:1px solid transparent;color:var(--parch);
+  font-family:"Barlow Condensed",sans-serif;font-size:17px;letter-spacing:.06em;text-transform:none;font-weight:600;padding:9px 12px}
+aside nav button svg{width:18px;height:18px;flex:none;opacity:.8}
+aside nav button:hover{background:rgba(200,164,92,.08);color:#fff}
+aside nav button.on{background:linear-gradient(90deg,rgba(200,164,92,.28),rgba(200,164,92,.06));border-color:var(--brass-lo);color:var(--brass-hi);box-shadow:inset 3px 0 0 var(--brass-hi)}
+aside nav button:disabled{opacity:.35;cursor:default;background:transparent}
+aside .track{display:flex;flex-direction:column;gap:6px;padding:0 4px}
+aside .track input{width:100%}
+aside .track .row{display:flex;gap:6px}
+aside .track .row input{flex:1;min-width:0}
+aside .track button{padding:7px 14px;font-size:14px}
+aside .foot{margin-top:auto;padding:12px 6px 0;font-size:12px;color:var(--parch-dim);line-height:1.5;border-top:1px solid var(--line)}
+aside .foot a{color:var(--brass)}
+main{min-width:0;padding:22px 28px 50px}
+main .wrapin{max-width:1360px;margin:0 auto}
+
+/* profile header */
+.phead{position:relative;overflow:hidden;border:1px solid var(--line);background:
+  radial-gradient(ellipse at 85% 0%,rgba(200,164,92,.22),transparent 55%),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 12px),
+  linear-gradient(180deg,#1d2c26,#131d1a);padding:22px 26px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.phead::before{content:"";position:absolute;inset:6px;border:1px solid rgba(200,164,92,.2);pointer-events:none}
+.phead .av{width:104px;height:104px;object-fit:cover;background:#000;border:2px solid var(--brass);box-shadow:0 0 0 4px rgba(13,20,19,.8),0 0 0 5px var(--brass-lo)}
+.phead h2{margin:0;font-family:Cinzel,serif;font-weight:900;font-size:40px;letter-spacing:.06em;color:var(--parch);line-height:1.05;text-transform:uppercase;word-break:break-word}
+.phead .meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px;color:var(--parch-dim);font-size:15px}
+.phead .meta button{padding:5px 14px;font-size:13px}
+.streak{text-align:center;border:1px solid var(--line);background:rgba(13,20,19,.6);padding:10px 18px;min-width:130px}
+.streak .tl{font-size:12px;letter-spacing:.22em;color:var(--brass);text-transform:uppercase}
+.streak .sv{font-family:Cinzel,serif;font-weight:900;font-size:36px;line-height:1.1}
+.streak .sv.w{color:var(--jade)}.streak .sv.l{color:var(--blood)}
+.streak .ss{font-size:13px;color:var(--parch-dim)}
+
+/* overview grid */
+.ov{display:grid;grid-template-columns:360px 1fr;gap:20px;margin-top:20px;align-items:start}
+.ov .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:14px 16px}
+.card::before{content:"";position:absolute;inset:4px;border:1px solid rgba(200,164,92,.14);pointer-events:none}
+.card .ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.card .ch b{font-family:Cinzel,serif;letter-spacing:.2em;font-size:13px;color:var(--brass-hi);text-transform:uppercase}
+.card .ch span{font-size:13px;color:var(--parch-dim);letter-spacing:.08em}
+.rankrow{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:6px 0}
+.rankrow+.rankrow{border-top:1px solid var(--line)}
+.rankrow img,.rankrow .q{width:72px;height:72px;object-fit:contain}
+.rankrow .q{display:flex;align-items:center;justify-content:center;background:#0b100f;border:1px solid var(--line);font-family:Cinzel,serif;font-size:28px;color:var(--brass-lo)}
+.rankrow .rn{font-family:Cinzel,serif;font-size:19px;color:var(--brass-hi);letter-spacing:.05em}
+.rankrow .rl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--parch-dim)}
+.rankrow .rec{text-align:right;font-size:15px}
+.verdict-s{font-size:15px;color:var(--parch);margin-top:8px;line-height:1.4}.verdict-s b{color:var(--brass-hi)}
+.perf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.perf .pl{font-size:12px;letter-spacing:.12em;color:var(--parch-dim);text-transform:uppercase}
+.perf .pv{font-size:28px;font-weight:700;line-height:1.1}
+.pv.k{color:var(--jade)}.pv.d{color:var(--blood)}.pv.a{color:var(--mother)}
+.mini-rating{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+.mini-rating .seal{width:120px;height:120px}
+.mini-rating .seal .num b{font-size:34px}.mini-rating .seal .num span{font-size:9px;letter-spacing:.08em;margin-top:3px}
+.mini-rating .seal .num i{display:none}
+.rolebars{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.rolebars div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tophero{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.th{position:relative;border:1px solid var(--line);background:#0b100f;overflow:hidden;cursor:pointer;aspect-ratio:3/4}
+.th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .25s}
+.th:hover img{transform:scale(1.05)}
+.th .thn{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;background:linear-gradient(transparent,rgba(5,8,7,.95));text-align:center}
+.th .thn b{display:block;font-size:14px;letter-spacing:.04em}
+.chip{display:inline-block;font-weight:700;font-size:14px;padding:1px 8px;color:#0d1413}
+.chip.w{background:var(--jade)}.chip.l{background:var(--blood);color:#fff}.chip.n{background:var(--brass)}
+
+/* filters */
+.histhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.histhead h3{margin:0;font-family:Cinzel,serif;letter-spacing:.2em;font-size:18px;color:var(--brass-hi);text-transform:uppercase}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.filters button{clip-path:none;padding:6px 14px;font-size:13px;letter-spacing:.14em;background:var(--ink2);border:1px solid var(--line);color:var(--parch)}
+.filters button.on{background:var(--brass);color:var(--ink);border-color:var(--brass-hi)}
+.filters select{padding:6px 10px;font-size:14px}
+
+/* match cards */
+.mcards{display:flex;flex-direction:column;gap:10px}
+.mc{position:relative;display:grid;grid-template-columns:92px 150px 175px 1fr 1.25fr 22px;gap:14px;align-items:center;cursor:pointer;
+  background:linear-gradient(90deg,rgba(111,179,138,.10),transparent 35%),linear-gradient(180deg,#1c2a25,#16211d);border:1px solid var(--line);padding:10px 12px 10px 10px;transition:border-color .15s,transform .15s}
+.mc.lose{background:linear-gradient(90deg,rgba(181,71,58,.12),transparent 35%),linear-gradient(180deg,#1c2a25,#16211d)}
+.mc:hover{border-color:var(--brass);transform:translateY(-1px)}
+.mc .por{position:relative;width:92px;height:112px;overflow:hidden;background:#0b100f;border:1px solid var(--line)}
+.mc .por img{width:100%;height:100%;object-fit:cover;object-position:top}
+.mc .rib{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.2em;padding:2px 0;color:#0d1413;background:var(--jade)}
+.mc.lose .rib{background:var(--blood);color:#fff}
+.mc .hn2{font-size:19px;font-weight:700;letter-spacing:.03em}
+.mc .sub{font-size:14px;color:var(--parch-dim);margin:2px 0 6px}
+.mode{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.18em;padding:2px 8px;border:1px solid var(--line);color:var(--parch);background:#0d1413;text-transform:uppercase}
+.mode.ranked{border-color:var(--brass);color:var(--brass-hi)}
+.mc .mid{font-size:12px;color:var(--parch-dim);margin-top:6px}
+.kdabig{font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1}
+.kdabig .k{color:var(--jade)}.kdabig .d{color:var(--blood)}.kdabig .a{color:var(--mother)}.kdabig .s{color:var(--parch-dim);font-weight:400;margin:0 2px}
+.mc .nums{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin-top:6px;font-size:14px;color:var(--parch-dim)}
+.mc .nums b{color:var(--parch)}
+.items{display:grid;grid-template-columns:repeat(6,30px);gap:4px}
+.items img,.items i{width:30px;height:30px;border:1px solid var(--line);background:#0b100f;display:block;object-fit:contain}
+.items img.weapon{border-color:#b8873c}.items img.vitality{border-color:#5f9d58}.items img.spirit{border-color:#8f6bc0}
+.ledgerline{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;flex-wrap:wrap}
+.ledgerline b{font-size:18px;color:var(--brass-hi)}
+.rosters{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-size:13px;align-items:start}
+.rosters .vs{font-family:Cinzel,serif;color:var(--brass-lo);font-size:12px;align-self:center}
+.rosters ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rosters li{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--parch-dim)}
+.rosters li img{width:16px;height:16px;border-radius:50%;flex:none}
+.rosters li span{overflow:hidden;text-overflow:ellipsis}
+.rosters li.me{color:var(--brass-hi);font-weight:700}
+.mc .chev{color:var(--brass);font-size:18px}
+.mc .pending{font-size:14px;color:var(--parch-dim);font-style:italic}
+.morebtn{display:block;margin:14px auto 0}
+
+/* hero table portraits */
+.htable img{width:34px;height:34px}
+
+@media (max-width:1250px){
+  .mc{grid-template-columns:84px 140px 165px 1fr 22px}.mc .rosters{display:none}
+}
+@media (max-width:1000px){
+  .app{grid-template-columns:1fr}
+  aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:10px}
+  aside .brandrow{border:none;margin:0;padding:0}
+  aside nav{flex-direction:row;flex-wrap:wrap}
+  aside nav button{padding:7px 10px;font-size:15px}
+  aside .sect,aside .foot{display:none}
+  aside .track{flex-direction:row;flex-wrap:wrap;width:100%}
+  aside .track input{width:auto;flex:1}
+  .ov{grid-template-columns:1fr}
+  main{padding:14px}
+}
+@media (max-width:700px){
+  .phead{grid-template-columns:auto 1fr;padding:16px}.phead .streak{grid-column:1/-1}
+  .phead h2{font-size:28px}.phead .av{width:72px;height:72px}
+  .mc{grid-template-columns:72px 1fr;gap:10px}
+  .mc .por{width:72px;height:92px}
+  .mc .mcol3,.mc .mcol4{grid-column:1/-1}
+  .mc .chev{display:none}
+  .banner{grid-template-columns:1fr;gap:10px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <svg class="sigil" viewBox="0 0 100 100" aria-hidden="true">
-      <defs><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cd8b"/><stop offset="1" stop-color="#8a6d34"/></linearGradient></defs>
-      <polygon points="50,3 97,50 50,97 3,50" fill="none" stroke="url(#br)" stroke-width="3"/>
-      <polygon points="50,15 85,50 50,85 15,50" fill="#141f1d" stroke="url(#br)" stroke-width="1.2"/>
-      <g stroke="url(#br)" stroke-width="1.2"><line x1="50" y1="15" x2="50" y2="85"/><line x1="15" y1="50" x2="85" y2="50"/></g>
-      <circle cx="50" cy="50" r="13" fill="#0d1413" stroke="url(#br)" stroke-width="2"/>
-      <circle cx="50" cy="50" r="5" fill="#e9cd8b"/>
-    </svg>
-    <div class="brand">
-      <h1>The Ledger</h1>
-      <p>An honest accounting of every soul who held the line</p>
+<div class="app">
+  <aside class="side">
+    <div class="brandrow">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cd8b"/><stop offset="1" stop-color="#8a6d34"/></linearGradient></defs>
+        <polygon points="50,3 97,50 50,97 3,50" fill="none" stroke="url(#br)" stroke-width="4"/>
+        <polygon points="50,15 85,50 50,85 15,50" fill="#141f1d" stroke="url(#br)" stroke-width="1.5"/>
+        <g stroke="url(#br)" stroke-width="1.5"><line x1="50" y1="15" x2="50" y2="85"/><line x1="15" y1="50" x2="85" y2="50"/></g>
+        <circle cx="50" cy="50" r="13" fill="#0d1413" stroke="url(#br)" stroke-width="3"/><circle cx="50" cy="50" r="5" fill="#e9cd8b"/>
+      </svg>
+      <div><b>THE LEDGER</b><small>every soul who held the line</small></div>
     </div>
-    <div class="controls">
-      <div class="field">
-        <label for="sid">Steam friend code or ID</label>
-        <input id="sid" placeholder="e.g. 123456789" autocomplete="off">
+
+    <div class="sect">Stats</div>
+    <nav id="nav">
+      <button data-v="overview" class="on" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Overview</button>
+      <button data-v="matches" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Matches</button>
+      <button data-v="heroes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Heroes</button>
+      <button data-v="performance" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Performance</button>
+      <button data-v="match" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2.5"/></svg>Match Ledger</button>
+    </nav>
+
+    <div class="sect">Player</div>
+    <div class="track">
+      <label for="sid" class="rl" style="font-size:12px;color:var(--parch-dim)">Steam friend code or ID</label>
+      <div class="row"><input id="sid" placeholder="e.g. 123456789" autocomplete="off"><button id="go">Track</button></div>
+      <div class="row"><input id="mid" placeholder="Open match ID" autocomplete="off"><button id="open">Open</button></div>
+    </div>
+
+    <div class="foot">Data from <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a>. Reads public match records only and never touches the game.<br>© 2026 Gutter-Runer · <span id="ver"></span></div>
+  </aside>
+
+  <main><div class="wrapin">
+    <div class="update" id="update">A new version of The Ledger is available.<button id="reload">Update now</button></div>
+    <div class="status" style="margin-top:0"><span class="dot" id="dot"></span><span id="statusText">Enter your Steam friend code to begin.</span></div>
+    <div class="loadbar" id="loadbar" style="display:none"><div style="width:0"></div></div>
+
+    <div id="phead"></div>
+    <section id="v-overview" class="view"></section>
+    <section id="v-matches" class="view" style="display:none"></section>
+    <section id="v-heroes" class="view" style="display:none"></section>
+    <section id="v-performance" class="view" style="display:none"></section>
+    <section id="v-match" class="view" style="display:none"></section>
+
+    <div id="welcome" class="deco">
+      <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+      <div class="empty">
+        <b>Open your Ledger</b>
+        Put in your Steam friend code on the left and press Track. Your profile, match history and Ledger Rating load here,<br>
+        and each time a match finishes its full breakdown appears on its own while this page is open.
+        <div class="help">Your friend code is in Steam: <i>Friends → Add a Friend</i>, at the top (“Your Friend Code”).<br>A long SteamID64 (7656…) or a steamcommunity.com/profiles/… link works too.</div>
       </div>
-      <button id="go">Track</button>
-      <div class="field">
-        <label for="mid">Or open match ID</label>
-        <input id="mid" placeholder="match ID" style="width:130px" autocomplete="off">
-      </div>
-      <button id="open">Open</button>
     </div>
-  </header>
-
-  <div class="update" id="update">A new version of The Ledger is available.<button id="reload">Update now</button></div>
-  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Enter your Steam friend code to begin.</span></div>
-  <div class="loadbar" id="loadbar" style="display:none"><div style="width:0"></div></div>
-
-  <nav class="tabs" id="tabs" style="display:none">
-    <button data-v="profile" class="on">Profile</button>
-    <button data-v="matches">Matches</button>
-    <button data-v="heroes">Heroes</button>
-    <button data-v="match">Match Ledger</button>
-  </nav>
-
-  <section id="v-profile" class="view"></section>
-  <section id="v-matches" class="view" style="display:none"></section>
-  <section id="v-heroes" class="view" style="display:none"></section>
-  <section id="v-match" class="view" style="display:none"></section>
-
-  <div id="welcome" class="deco">
-    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-    <div class="empty">
-      <b>Open your Ledger</b>
-      Put in your Steam friend code and press Track. Your profile, match history and Ledger Rating load here,<br>
-      and each time a match finishes its full breakdown appears on its own while this page is open.
-      <div class="help">Your friend code is in Steam: <i>Friends → Add a Friend</i>, at the top (“Your Friend Code”).<br>A long SteamID64 (7656…) or a steamcommunity.com/profiles/… link works too.</div>
-    </div>
-  </div>
-
-  <footer>Data from the community <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a> · reads public match records only, never touches the game · © 2026 Gutter-Runer, all rights reserved · <span id="ver"></span></footer>
+  </div></main>
 </div>
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "3.0.0";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -304,8 +452,8 @@ const TIERS = [
 const $ = s => document.querySelector(s);
 const state = {
   accountId: null, heroes: {}, ranks: {}, rankImgs: {}, rankCache: {}, names: {}, profile: null, rank: null,
-  history: [], lastSeen: undefined, view: "profile", current: null, shownMatch: null,
-  sort: {key: "impact", dir: -1}, histShown: 50, pollTimer: null, retryTimer: null,
+  history: [], lastSeen: undefined, view: "overview", items: {}, filter: {mode: "all", hero: 0}, syncedAt: null, current: null, shownMatch: null,
+  sort: {key: "impact", dir: -1}, histShown: 20, pollTimer: null, retryTimer: null,
   backfilling: false, baseTitle: document.title,
 };
 
@@ -349,9 +497,15 @@ async function getJSON(path) {
 async function loadHeroes() {
   try {
     for (const h of await getJSON("/v1/assets/heroes")) state.heroes[h.id] = {
-      name: h.name, img: h.images?.icon_image_small_webp || h.images?.icon_image_small || ""
+      name: h.name, img: h.images?.icon_image_small_webp || h.images?.icon_image_small || "", card: h.images?.icon_hero_card_webp || h.images?.icon_hero_card || ""
     };
   } catch (e) { console.warn("hero assets unavailable", e); }
+}
+async function loadItems() {
+  try {
+    for (const it of await getJSON("/v1/assets/items/by-type/upgrade"))
+      state.items[it.id] = {name: it.name, img: it.shop_image_small_webp || it.shop_image_webp || it.image_webp || it.image || "", slot: it.item_slot_type || ""};
+  } catch (e) { console.warn("item assets unavailable", e); }
 }
 function hero(id) { return state.heroes[id] || {name: "Hero " + id, img: ""}; }
 const heroImg = (id, cls = "") => { const h = hero(id); return h.img ? `<img class="${cls}" src="${esc(h.img)}" alt="">` : ""; };
@@ -408,6 +562,7 @@ function analyse(meta) {
       acc: hits + miss ? Math.round(1000 * hits / (hits + miss)) / 10 : null,
       heal, barrier, support: heal + barrier, antiheal: s.heal_prevented ?? 0, cc: Math.round((cc[p.player_slot] ?? 0) * 10) / 10,
       taken, mitig, tank: taken + mitig, obj: s.boss_damage ?? 0, denies: p.denies ?? s.denies ?? 0,
+      items: [...new Set((p.items || []).filter(it => !it.sold_time_s).map(it => it.item_id))].slice(-24),
     };
   });
   const areas = ["dmg", "support", "tank", "obj", "cc", "kp"];
@@ -469,12 +624,12 @@ async function loadLobbyRanks() {
 }
 
 /* ================= cache (in this browser) ================= */
-const cacheKey = id => "ledger.m." + id;
+const cacheKey = id => "ledger.m3." + id;   // v3 adds items; older caches are dropped on start
 function getCached(id) { try { return JSON.parse(localStorage.getItem(cacheKey(id))); } catch { return null; } }
 function putCached(m) {
   try { localStorage.setItem(cacheKey(m.info.match_id), JSON.stringify(m)); }
   catch (e) { // storage full: drop the oldest cached matches
-    const keys = Object.keys(localStorage).filter(k => k.startsWith("ledger.m.")).sort();
+    const keys = Object.keys(localStorage).filter(k => k.startsWith("ledger.m3.")).sort();
     keys.slice(0, 50).forEach(k => localStorage.removeItem(k));
     try { localStorage.setItem(cacheKey(m.info.match_id), JSON.stringify(m)); } catch {}
   }
@@ -487,20 +642,232 @@ async function fetchMatch(id) {
 function mine(m) { return m && m.rows.find(r => r.account === state.accountId); }
 
 /* ================= views ================= */
+const VIEWS = ["overview", "matches", "heroes", "performance", "match"];
 function show(view) {
   state.view = view;
-  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.v === view);
-  for (const v of ["profile", "matches", "heroes", "match"]) $("#v-" + v).style.display = v === view ? "" : "none";
-  if (view === "profile") renderProfile();
-  if (view === "matches") renderMatches();
-  if (view === "heroes") renderHeroes();
-  if (view === "match") renderMatch();
+  for (const b of document.querySelectorAll("#nav button")) { b.disabled = false; b.classList.toggle("on", b.dataset.v === view); }
+  if (!state.accountId) for (const b of document.querySelectorAll("#nav button")) if (b.dataset.v !== "match") b.disabled = true;
+  for (const v of VIEWS) { $("#v-" + v).style.display = v === view ? "" : "none"; if (v !== view) $("#v-" + v).innerHTML = ""; }
+  $("#welcome").style.display = "none";
+  renderAll();
+  window.scrollTo({top: 0});
 }
+function renderAll() {
+  $("#phead").style.display = state.accountId && state.view !== "match" ? "" : "none";
+  if (state.accountId) renderHead();
+  ({overview: renderOverview, matches: renderMatches, heroes: renderHeroes, performance: renderPerformance, match: renderMatch})[state.view]?.();
+}
+const renderProfileQuiet = () => renderAll();
 
 function analysed() {   // history entries that have a cached in-depth analysis, newest first
   const out = [];
   for (const h of state.history) { const m = getCached(h.match_id); const me = mine(m); if (me) out.push({h, m, me}); }
   return out;
+}
+const won = h => h.match_result === h.player_team;
+function modeOf(h) {
+  if (h.game_mode === 4) return "brawl";
+  if (h.match_mode === 4) return "ranked";
+  if (h.match_mode === 1) return "unranked";
+  if (h.match_mode === 3) return "bots";
+  return "other";
+}
+const MODE_LABEL = {ranked: "Ranked", unranked: "Standard", brawl: "Street Brawl", bots: "Bots", other: "Custom"};
+function filtered() {
+  const f = state.filter;
+  return state.history.filter(h => (f.mode === "all" || modeOf(h) === f.mode) && (!f.hero || h.hero_id === f.hero));
+}
+function streak() {
+  const H = state.history; if (!H.length) return null;
+  const w = won(H[0]); let n = 0;
+  for (const h of H) { if (won(h) !== w) break; n++; }
+  return {w, n};
+}
+
+/* ----- names for rosters, fetched for whatever is on screen ----- */
+let namesPending = false;
+function ensureNames(list) {
+  if (namesPending) return;
+  const ids = [];
+  for (const h of list) { const m = getCached(h.match_id); if (m) for (const r of m.rows) if (r.account && !(r.account in state.names)) ids.push(r.account); }
+  if (!ids.length) return;
+  namesPending = true;
+  loadNames(ids.slice(0, 900)).finally(() => { namesPending = false; for (const id of ids.slice(0, 900)) if (!(id in state.names)) state.names[id] = null; renderAll(); });
+}
+
+/* ----- profile header ----- */
+function renderHead() {
+  const p = state.profile, name = p?.personaname || state.names[state.accountId] || "Player " + state.accountId;
+  const s = streak();
+  $("#phead").innerHTML = `<div class="phead">
+    ${p?.avatarfull ? `<img class="av" src="${esc(p.avatarfull)}" alt="">` : `<div class="av"></div>`}
+    <div><h2>${esc(name)}</h2>
+      <div class="meta"><span>#${state.accountId}</span><span>${state.history.length} matches on record</span>
+      <span>${state.syncedAt ? "Synced " + ago(state.syncedAt) : "Syncing…"}</span><button id="refresh">↻ Refresh</button></div></div>
+    ${s ? `<div class="streak"><div class="tl">${s.w ? "Win" : "Loss"} streak</div><div class="sv ${s.w ? "w" : "l"}">${s.n}${s.w ? "W" : "L"}</div><div class="ss">last result ${ago(state.history[0].start_time)}</div></div>` : ""}
+  </div>`;
+  $("#refresh").onclick = () => { setStatus("Refreshing…", "wait"); loadRank().then(renderAll); poll(); };
+}
+
+/* ----- side cards ----- */
+function predictedOverall(A) {
+  const preds = A.slice(0, RATING_WINDOW).map(a => predicted(a.m)).filter(Boolean).map(p => p.pred).sort((a, b) => a - b);
+  return preds.length >= 3 ? {pred: preds[Math.floor(preds.length / 2)], n: preds.length} : null;
+}
+function rankCard(A) {
+  const rk = state.rank && state.rank.rank ? state.rank : null;
+  const actual = rk ? badgeIdx(rk.rank, rk.subrank) : null;
+  const P = predictedOverall(A);
+  const H = state.history, w = H.filter(won).length;
+  let verdict = "";
+  if (P && actual != null) {
+    const d = Math.round(P.pred - actual);
+    verdict = Math.abs(d) <= 1 ? "Your rank looks about right for how you play."
+      : d > 0 ? `Playing about <b>${d} sub-rank${d === 1 ? "" : "s"} above</b> your rank. Expect to climb.`
+      : `Playing about <b>${-d} sub-rank${d === -1 ? "" : "s"} below</b> your rank lately.`;
+  }
+  return `<div class="card"><div class="ch"><b>Rank</b><span>Record</span></div>
+    <div class="rankrow">${actual != null ? `<img src="${API}/v1/players/${state.accountId}/rank/image?format=webp" alt="">` : `<div class="q">?</div>`}
+      <div><div class="rn">${actual != null ? esc(rankName(actual)) : "Unranked"}</div><div class="rl">Actual rank</div></div>
+      <div class="rec"><span class="w">${w}</span> / <span class="l">${H.length - w}</span><br><span class="muted">${H.length ? (100 * w / H.length).toFixed(1) + "%" : ""}</span></div></div>
+    <div class="rankrow">${P && rankImg(P.pred) ? `<img src="${esc(rankImg(P.pred))}" alt="">` : `<div class="q">?</div>`}
+      <div><div class="rn">${P ? esc(rankName(P.pred, true)) : "Working it out…"}</div><div class="rl">Estimated rank</div></div>
+      <div class="rec muted" style="font-size:13px">${P ? `from ${P.n}<br>matches` : ""}</div></div>
+    ${verdict ? `<div class="verdict-s">${verdict}</div>` : ""}</div>`;
+}
+function ratingCard(A) {
+  const rating = avg(A.slice(0, RATING_WINDOW).map(a => a.me.impact));
+  if (rating == null) return `<div class="card"><div class="ch"><b>Ledger Rating</b></div><div class="muted">Reading your matches…</div></div>`;
+  const t = tierOf(rating), pct = Math.max(0, Math.min(1, (rating - 50) / 100)), arc = 2 * Math.PI * 92;
+  const roles = ["carry", "support", "frontline"].map(role => { const xs = A.filter(a => a.me.role === role); return {role, n: xs.length, r: avg(xs.map(a => a.me.impact))}; });
+  return `<div class="card"><div class="ch"><b>Ledger Rating</b><span>last ${Math.min(RATING_WINDOW, A.length)} matches</span></div>
+    <div class="mini-rating"><div class="seal">
+      <svg viewBox="0 0 220 220"><polygon points="110,4 216,110 110,216 4,110" fill="none" stroke="#8a6d34" stroke-width="2"/>
+      <circle cx="110" cy="110" r="92" fill="#0d1413" stroke="#3a4a3f" stroke-width="12"/>
+      <circle cx="110" cy="110" r="92" fill="none" stroke="#e9cd8b" stroke-width="12" stroke-dasharray="${arc * pct} ${arc}" transform="rotate(-90 110 110)" stroke-linecap="round"/></svg>
+      <div class="num"><b>${Math.round(rating)}</b><span>${t[1]}</span></div></div>
+      <div class="rolebars">${roles.map(r => `<div><span class="pill ${r.role}">${r.role}</span><span><b>${r.r != null ? Math.round(r.r) : "–"}</b> <span class="muted">· ${r.n}</span></span></div>`).join("")}
+      <a href="#" id="toPerf" style="color:var(--brass);font-size:14px">Full breakdown →</a></div></div></div>`;
+}
+function perfCard(list) {
+  const n = list.length;
+  const dm = list.map(h => mine(getCached(h.match_id))?.dmg).filter(v => v != null);
+  const wr = n ? 100 * list.filter(won).length / n : null;
+  const a = k => avg(list.map(h => h[k] || 0));
+  return `<div class="card"><div class="ch"><b>Performance</b><span>${n} games</span></div>
+    <div class="perf">
+      <div><div class="pl">Avg kills</div><div class="pv k">${n ? a("player_kills").toFixed(1) : "–"}</div></div>
+      <div><div class="pl">Avg deaths</div><div class="pv d">${n ? a("player_deaths").toFixed(1) : "–"}</div></div>
+      <div><div class="pl">Avg assists</div><div class="pv a">${n ? a("player_assists").toFixed(1) : "–"}</div></div>
+      <div><div class="pl">Avg souls</div><div class="pv">${n ? fmt(a("net_worth")) : "–"}</div></div>
+      <div><div class="pl">Avg damage</div><div class="pv">${dm.length ? fmt(avg(dm)) : "–"}</div></div>
+      <div><div class="pl">Win rate</div><div class="pv ${wr >= 50 ? "k" : "d"}">${wr != null ? Math.round(wr) + "%" : "–"}</div></div>
+    </div></div>`;
+}
+function topHeroesCard(list) {
+  const by = {};
+  for (const h of list) { const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0}; b.n++; if (won(h)) b.w++; }
+  const top = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 3);
+  return `<div class="card"><div class="ch"><b>Top Heroes</b><span>${Object.keys(by).length} heroes</span></div>
+    <div class="tophero">${top.map(b => { const wr = Math.round(100 * b.w / b.n); const hh = hero(b.id);
+      return `<div class="th" data-hero="${b.id}">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : ""}
+        <div class="thn"><b>${esc(hh.name)}</b><span class="chip ${wr > 50 ? "w" : wr < 50 ? "l" : "n"}">${wr}%</span> <span class="muted" style="font-size:12px">${b.n}g</span></div></div>`; }).join("")}</div></div>`;
+}
+
+/* ----- filters + match cards ----- */
+function filtersHtml() {
+  const f = state.filter, modes = ["all", "ranked", "unranked", "brawl"];
+  const heroes = [...new Set(state.history.map(h => h.hero_id))].sort((a, b) => hero(a).name.localeCompare(hero(b).name));
+  return `<div class="filters">${modes.map(m => `<button data-mode="${m}" class="${f.mode === m ? "on" : ""}">${m === "all" ? "All" : MODE_LABEL[m]}</button>`).join("")}
+    <select id="heroFilter"><option value="0">All heroes</option>${heroes.map(id => `<option value="${id}" ${f.hero === id ? "selected" : ""}>${esc(hero(id).name)}</option>`).join("")}</select></div>`;
+}
+function wireFilters(root) {
+  for (const b of root.querySelectorAll("[data-mode]")) b.onclick = () => { state.filter.mode = b.dataset.mode; state.histShown = 20; renderAll(); };
+  const sel = root.querySelector("#heroFilter"); if (sel) sel.onchange = () => { state.filter.hero = +sel.value; state.histShown = 20; renderAll(); };
+}
+function itemIcons(me) {
+  const its = (me?.items || []).map(id => state.items[id]).filter(Boolean).slice(-12);
+  if (!its.length) return "";
+  return `<div class="items">${its.map(it => `<img class="${esc(it.slot)}" src="${esc(it.img)}" alt="" title="${esc(it.name)}">`).join("")}</div>`;
+}
+function roster(m, team) {
+  return `<ul>${m.rows.filter(r => r.team === team).map(r => `<li class="${r.account === state.accountId ? "me" : ""}">${heroImg(r.heroId)}<span>${esc(state.names[r.account] || hero(r.heroId).name)}</span></li>`).join("")}</ul>`;
+}
+function matchCard(h) {
+  const m = getCached(h.match_id), me = mine(m), w = won(h), hh = hero(h.hero_id), mode = modeOf(h);
+  const mins = Math.max(1, (h.match_duration_s || 1) / 60);
+  const kda = ((h.player_kills + h.player_assists) / Math.max(1, h.player_deaths)).toFixed(2);
+  const pr = me && predicted(m);
+  const myTeam = me ? me.team : h.player_team;
+  return `<div class="mc ${w ? "" : "lose"}" data-open="${h.match_id}">
+    <div class="por">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : ""}<div class="rib">${w ? "VICTORY" : "DEFEAT"}</div></div>
+    <div class="mcol2"><div class="hn2">${esc(hh.name)}</div><div class="sub">${fmtTime(h.match_duration_s)} · ${ago(h.start_time)}</div>
+      <span class="mode ${mode}">${MODE_LABEL[mode]}</span><div class="mid">#${h.match_id}</div></div>
+    <div class="mcol3"><div class="kdabig"><span class="k">${h.player_kills}</span><span class="s">/</span><span class="d">${h.player_deaths}</span><span class="s">/</span><span class="a">${h.player_assists}</span></div>
+      <div class="nums"><span><b>${kda}</b> KDA</span><span>${me ? `<b>${fmt(me.dmg)}</b> dmg` : ""}</span><span><b>${fmt(h.net_worth)}</b> souls</span><span><b>${fmt((h.net_worth || 0) / mins)}</b>/min</span></div></div>
+    <div class="mcol4">${me ? itemIcons(me) + `<div class="ledgerline"><span class="muted">Impact</span> <b>${Math.round(me.impact)}</b><span class="pill ${me.role}">${me.role}</span>${pr ? `<span class="muted" title="Estimate">${esc(rankName(pr.pred, true))}</span>` : ""}</div>`
+      : `<div class="pending">Full stats load when opened</div>`}</div>
+    <div class="rosters">${m ? roster(m, myTeam) + `<span class="vs">VS</span>` + roster(m, 1 - myTeam) : ""}</div>
+    <div class="chev">›</div></div>`;
+}
+function cardsHtml(list) { return list.length ? `<div class="mcards">${list.map(matchCard).join("")}</div>` : `<div class="empty" style="padding:30px">No matches with these filters.</div>`; }
+function wireCards(root) {
+  for (const c of root.querySelectorAll(".mc[data-open]")) c.onclick = () => showMatch(c.dataset.open, true);
+}
+
+/* ----- overview ----- */
+function renderOverview() {
+  const A = analysed(), list = filtered();
+  const recent = list.slice(0, 10);
+  const root = $("#v-overview");
+  root.innerHTML = `<div class="ov">
+    <div class="col">${rankCard(A)}${ratingCard(A)}${perfCard(list)}${topHeroesCard(list)}</div>
+    <div class="col"><div class="histhead"><h3>Match History</h3>${filtersHtml()}</div>
+      ${cardsHtml(recent)}${list.length > 10 ? `<button class="morebtn" id="seeAll">See all ${list.length} matches</button>` : ""}</div></div>`;
+  wireFilters(root); wireCards(root); ensureNames(recent);
+  if ($("#seeAll")) $("#seeAll").onclick = () => show("matches");
+  if ($("#toPerf")) $("#toPerf").onclick = e => { e.preventDefault(); show("performance"); };
+  for (const t of root.querySelectorAll(".th[data-hero]")) t.onclick = () => { state.filter.hero = +t.dataset.hero; show("matches"); };
+}
+
+/* ----- all matches ----- */
+function renderMatches() {
+  const list = filtered(), shown = list.slice(0, state.histShown);
+  const root = $("#v-matches");
+  root.innerHTML = `<div style="margin-top:20px"><div class="histhead"><h3>All Matches</h3>${filtersHtml()}</div>
+    ${cardsHtml(shown)}${list.length > shown.length ? `<button class="morebtn" id="more">Show more</button>` : ""}
+    <div class="help">Impact, items and teams are filled in for your last ${BACKFILL} matches. Older ones load when opened.</div></div>`;
+  wireFilters(root); wireCards(root); ensureNames(shown);
+  if ($("#more")) $("#more").onclick = () => { state.histShown += 20; renderMatches(); };
+}
+
+/* ----- heroes ----- */
+function renderHeroes() {
+  const by = {};
+  for (const h of filtered()) {
+    const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0, k: 0, d: 0, a: 0, souls: 0, imp: [], roles: {}, last: 0};
+    b.n++; if (won(h)) b.w++;
+    b.k += h.player_kills; b.d += h.player_deaths; b.a += h.player_assists; b.souls += h.net_worth || 0;
+    b.last = Math.max(b.last, h.start_time);
+    const me = mine(getCached(h.match_id));
+    if (me) { b.imp.push(me.impact); b.roles[me.role] = (b.roles[me.role] || 0) + 1; }
+  }
+  const rows = Object.values(by).sort((a, b) => b.n - a.n).map(b => {
+    const role = Object.entries(b.roles).sort((x, y) => y[1] - x[1])[0], imp = avg(b.imp), wr = Math.round(100 * b.w / b.n);
+    return `<tr class="click" data-hero="${b.id}"><td><span class="hero">${heroImg(b.id)}<span class="hn">${esc(hero(b.id).name)}</span></span></td>
+      <td>${b.n}</td><td><span class="chip ${wr > 50 ? "w" : wr < 50 ? "l" : "n"}">${wr}%</span></td>
+      <td>${(b.k / b.n).toFixed(1)} / <span class="muted">${(b.d / b.n).toFixed(1)}</span> / ${(b.a / b.n).toFixed(1)}</td>
+      <td>${((b.k + b.a) / Math.max(1, b.d)).toFixed(2)}</td><td>${fmt(b.souls / b.n)}</td>
+      <td>${imp != null ? `<b>${Math.round(imp)}</b> <span class="muted">(${b.imp.length})</span>` : '<span class="muted">–</span>'}</td>
+      <td>${role ? `<span class="pill ${role[0]}">${role[0]}</span>` : '<span class="muted">–</span>'}</td>
+      <td class="muted">${ago(b.last)}</td></tr>`;
+  }).join("");
+  const root = $("#v-heroes");
+  root.innerHTML = `<div style="margin-top:20px"><div class="histhead"><h3>Heroes</h3>${filtersHtml()}</div>` + deco(`<div class="tablewrap"><table class="htable">
+    <thead><tr><th style="text-align:left">Hero</th><th>Matches</th><th>Win rate</th><th>Avg K / D / A</th><th>KDA</th><th>Avg souls</th><th>Avg impact</th><th>Usual role</th><th>Last played</th></tr></thead>
+    <tbody>${rows}</tbody></table></div><div class="help">Click a hero to see its matches. Avg impact uses your analysed recent matches (count in brackets).</div>`) + `</div>`;
+  wireFilters(root);
+  for (const tr of root.querySelectorAll("tr[data-hero]")) tr.onclick = () => { state.filter.hero = +tr.dataset.hero; show("matches"); };
 }
 
 /* ----- profile ----- */
@@ -527,7 +894,7 @@ function rankCheckHtml(A, rk) {
     </div>`);
 }
 
-function renderProfile() {
+function renderPerformance() {
   const H = state.history, A = analysed();
   const p = state.profile, name = p?.personaname || state.names[state.accountId] || "Player " + state.accountId;
   const wins = H.filter(h => h.match_result === h.player_team).length;
@@ -540,17 +907,6 @@ function renderProfile() {
     ? `<div class="rankbox"><div><div class="rk">${esc(state.ranks[rk.rank] || "Tier " + rk.rank)} ${rk.subrank || ""}</div><div class="rs">Official rank</div></div>
        <img src="${API}/v1/players/${state.accountId}/rank/image?format=webp" alt=""></div>`
     : `<div class="rankbox"><div><div class="rk">Unranked</div><div class="rs">No recent ranked match</div></div></div>`;
-
-  const head = deco(`<div class="profile">
-      ${p?.avatarfull ? `<img class="avatar" src="${esc(p.avatarfull)}" alt="">` : `<div class="avatar"></div>`}
-      <div><div class="pname-big">${esc(name)}</div><div class="psub">${H.length} matches on record${H[0] ? " · last played " + ago(H[0].start_time) : ""}</div></div>
-      ${rankHtml}</div>
-    <div class="tiles">
-      <div class="tile"><div class="tl">Win rate</div><div class="tv">${H.length ? Math.round(100 * wins / H.length) + "%" : "–"}</div><div class="ts">${wins}W · ${H.length - wins}L</div></div>
-      <div class="tile"><div class="tl">Last 20</div><div class="tv">${H.length ? Math.round(100 * H.slice(0, 20).filter(h => h.match_result === h.player_team).length / Math.min(20, H.length)) + "%" : "–"}</div><div class="ts">recent win rate</div></div>
-      <div class="tile"><div class="tl">Avg KDA</div><div class="tv">${kda ? kda.toFixed(2) : "–"}</div><div class="ts">(kills + assists) / deaths</div></div>
-      <div class="tile"><div class="tl">Most played</div><div class="tv" style="font-size:24px;padding:5px 0">${fav ? esc(hero(+fav[0]).name) : "–"}</div><div class="ts">${fav ? fav[1] + " matches" : ""}</div></div>
-    </div>`);
 
   // Ledger Rating
   const win = A.slice(0, RATING_WINDOW);
@@ -591,12 +947,12 @@ function renderProfile() {
   const bestHtml = best ? `<div class="help">Best recent match: <b style="color:var(--parch)">${esc(hero(best.me.heroId).name)}</b>, ${Math.round(best.me.impact)} impact, ${dateStr(best.h.start_time)} ·
     <a href="#" data-open="${best.h.match_id}" style="color:var(--brass)">open its ledger</a></div>` : "";
 
-  $("#v-profile").innerHTML = head + rankCheckHtml(A, rk) + titled("Ledger Rating", ratingHtml + bestHtml) + (chart ? titled("Rating by Match", chart) : "");
-  wireChart(); wireOpenLinks($("#v-profile"));
+  $("#v-performance").innerHTML = `<div style="margin-top:20px"></div>` + rankCheckHtml(A, rk) + titled("Ledger Rating", ratingHtml + bestHtml) + (chart ? titled("Rating by Match", chart) : "");
+  wireChart(); wireOpenLinks($("#v-performance"));
 }
 
 function chartSVG(series) {
-  const W = Math.max(600, Math.round(($("#v-profile").clientWidth || 1040) - 80)), H = 240, L = 40, R = 12, T = 12, B = 28;
+  const W = Math.max(600, Math.round(($("#v-performance").clientWidth || 1040) - 80)), H = 240, L = 40, R = 12, T = 12, B = 28;
   const vals = series.map(s => s.me.impact);
   const lo = Math.min(40, ...vals), hi = Math.max(180, ...vals);
   const x = i => L + (series.length === 1 ? 0 : i * (W - L - R) / (series.length - 1));
@@ -638,57 +994,6 @@ function wireOpenLinks(root) {
   for (const a of root.querySelectorAll("[data-open]")) a.onclick = e => { e.preventDefault(); showMatch(a.dataset.open, true); };
 }
 
-/* ----- match history ----- */
-function renderMatches() {
-  const rows = state.history.slice(0, state.histShown).map(h => {
-    const won = h.match_result === h.player_team, me = mine(getCached(h.match_id));
-    return `<tr class="click" data-open="${h.match_id}">
-      <td>${dateStr(h.start_time)} <span class="muted">${new Date(h.start_time * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})}</span></td>
-      <td><span class="hero">${heroImg(h.hero_id)}<span class="hn">${esc(hero(h.hero_id).name)}</span></span></td>
-      <td class="${won ? "w" : "l"}" style="text-align:left">${won ? "Victory" : "Defeat"}</td>
-      <td>${h.player_kills} / <span class="muted">${h.player_deaths}</span> / ${h.player_assists}</td>
-      <td>${fmt(h.net_worth)}</td><td>${h.last_hits ?? "–"}</td><td>${fmtTime(h.match_duration_s)}</td>
-      <td>${me ? `<span class="pill ${me.role}">${me.role}</span>` : '<span class="muted">–</span>'}</td>
-      <td>${me ? `<b>${Math.round(me.impact)}</b>` : '<span class="muted">–</span>'}</td>
-      <td>${(() => { const p = me && predicted(getCached(h.match_id)); return p ? `<span title="Lobby ${esc(rankName(p.lobby, true))}">${esc(rankName(p.pred, true))}</span>` : '<span class="muted">–</span>'; })()}</td></tr>`;
-  }).join("");
-  const more = state.history.length > state.histShown ? `<button class="more" id="more">Show more</button>` : "";
-  $("#v-matches").innerHTML = titled("Match History", `<div class="tablewrap"><table>
-    <thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Hero</th><th style="text-align:left">Result</th><th>K / D / A</th><th>Souls</th><th>Last hits</th><th>Length</th><th>Role played</th><th>Impact</th><th>Est. rank</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>${more}
-    <div class="help">Impact and role are filled in for your last ${BACKFILL} matches. Click any match for its full ledger; older ones load when opened.</div>`);
-  wireOpenLinks($("#v-matches"));
-  if ($("#more")) $("#more").onclick = () => { state.histShown += 50; renderMatches(); };
-}
-
-/* ----- heroes ----- */
-function renderHeroes() {
-  const by = {};
-  for (const h of state.history) {
-    const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0, k: 0, d: 0, a: 0, souls: 0, imp: [], roles: {}, last: 0};
-    b.n++; if (h.match_result === h.player_team) b.w++;
-    b.k += h.player_kills; b.d += h.player_deaths; b.a += h.player_assists; b.souls += h.net_worth || 0;
-    b.last = Math.max(b.last, h.start_time);
-    const me = mine(getCached(h.match_id));
-    if (me) { b.imp.push(me.impact); b.roles[me.role] = (b.roles[me.role] || 0) + 1; }
-  }
-  const list = Object.values(by).sort((a, b) => b.n - a.n);
-  const rows = list.map(b => {
-    const role = Object.entries(b.roles).sort((x, y) => y[1] - x[1])[0];
-    const imp = avg(b.imp);
-    return `<tr><td><span class="hero">${heroImg(b.id)}<span class="hn">${esc(hero(b.id).name)}</span></span></td>
-      <td>${b.n}</td><td class="${b.w / b.n >= .5 ? "w" : "l"}">${Math.round(100 * b.w / b.n)}%</td>
-      <td>${(b.k / b.n).toFixed(1)} / <span class="muted">${(b.d / b.n).toFixed(1)}</span> / ${(b.a / b.n).toFixed(1)}</td>
-      <td>${((b.k + b.a) / Math.max(1, b.d)).toFixed(2)}</td><td>${fmt(b.souls / b.n)}</td>
-      <td>${imp != null ? `<b>${Math.round(imp)}</b> <span class="muted">(${b.imp.length})</span>` : '<span class="muted">–</span>'}</td>
-      <td>${role ? `<span class="pill ${role[0]}">${role[0]}</span>` : '<span class="muted">–</span>'}</td>
-      <td class="muted">${ago(b.last)}</td></tr>`;
-  }).join("");
-  $("#v-heroes").innerHTML = titled("Heroes", `<div class="tablewrap"><table>
-    <thead><tr><th style="text-align:left">Hero</th><th>Matches</th><th>Win rate</th><th>Avg K / D / A</th><th>KDA</th><th>Avg souls</th><th>Avg impact</th><th>Usual role</th><th>Last played</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>
-    <div class="help">Avg impact uses your analysed recent matches (count in brackets).</div>`);
-}
 
 /* ----- single match ledger ----- */
 const COLS = [
@@ -774,12 +1079,12 @@ function renderMatch() {
   };
 }
 
+
 /* ================= flow ================= */
 async function showMatch(matchId, userPicked = false) {
   clearTimeout(state.retryTimer);
   matchId = Number(matchId);
   state.shownMatch = matchId;
-  $("#tabs").style.display = ""; $("#welcome").style.display = "none";
   setStatus(`Fetching the ledger for match ${matchId}…`, "wait");
   try {
     state.current = await fetchMatch(matchId);
@@ -787,7 +1092,6 @@ async function showMatch(matchId, userPicked = false) {
     show("match");
     setStatus(state.accountId ? `Showing match ${matchId}. Watching for your next match…` : `Showing match ${matchId}.`, state.accountId ? "live" : "");
     if (!userPicked) flashTitle();
-    if (state.accountId) { renderProfileQuiet(); }
   } catch (e) {
     if (e.status === 404 || e.status === 429 || e.status >= 500) {
       setStatus(`Match ${matchId} finished — waiting for Valve to publish its stats (usually a few minutes). Retrying automatically…`, "wait");
@@ -795,7 +1099,6 @@ async function showMatch(matchId, userPicked = false) {
     } else setStatus(`Couldn't load match ${matchId} (${e.message}). Check the match ID.`, "err");
   }
 }
-function renderProfileQuiet() { if (state.view === "profile") renderProfile(); if (state.view === "matches") renderMatches(); if (state.view === "heroes") renderHeroes(); }
 
 async function backfill() {
   if (state.backfilling) return;
@@ -821,6 +1124,7 @@ async function poll() {
   try {
     const hist = await getJSON(`/v1/players/${state.accountId}/match-history`);
     state.history = Array.isArray(hist) ? hist.sort((a, b) => b.start_time - a.start_time) : [];
+    state.syncedAt = Date.now() / 1000;
     if (!state.history.length) {
       setStatus("No matches found for that ID. Check it's your friend code, and that your Steam profile's game details are public.", "err");
     } else {
@@ -855,12 +1159,11 @@ async function startTracking() {
   const id = parseSteamId($("#sid").value);
   if (!id) { setStatus("That doesn't look like a Steam friend code or SteamID. Friend codes are just numbers, e.g. 123456789.", "err"); return; }
   clearTimeout(state.pollTimer);
-  Object.assign(state, {accountId: id, lastSeen: undefined, history: [], profile: null, rank: null, current: null});
+  Object.assign(state, {accountId: id, lastSeen: undefined, history: [], profile: null, rank: null, current: null, syncedAt: null, filter: {mode: "all", hero: 0}});
   localStorage.setItem("ledger.account", String(id));
   $("#sid").value = String(id);
-  $("#tabs").style.display = ""; $("#welcome").style.display = "none";
   setStatus("Looking up your matches…", "wait");
-  show("profile");
+  show("overview");
   await Promise.all([loadNames([id]), loadRank()]);
   renderProfileQuiet();
   poll();
@@ -882,10 +1185,11 @@ const openTyped = () => { const m = $("#mid").value.trim(); if (/^\d+$/.test(m))
 $("#open").onclick = openTyped;
 $("#mid").onkeydown = e => { if (e.key === "Enter") openTyped(); };
 $("#reload").onclick = () => location.reload();
-for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => show(b.dataset.v);
+for (const b of document.querySelectorAll("#nav button")) b.onclick = () => show(b.dataset.v);
 
 (async function init() {
-  await loadHeroes();
+  for (const k of Object.keys(localStorage)) if (k.startsWith("ledger.m.")) localStorage.removeItem(k);   // pre-v3 cache
+  await Promise.all([loadHeroes(), loadItems()]);
   const saved = localStorage.getItem("ledger.account");
   if (saved) { $("#sid").value = saved; startTracking(); }
   checkForUpdate(); setInterval(checkForUpdate, 30 * 60_000);
