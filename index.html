@@ -333,6 +333,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 .items img.weapon{border-color:#b8873c}.items img.vitality{border-color:#5f9d58}.items img.spirit{border-color:#8f6bc0}
 .ledgerline{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;flex-wrap:wrap}
 .ledgerline b{font-size:18px;color:var(--brass-hi)}
+.estr{display:inline-flex;align-items:center;gap:4px;color:var(--parch)}.estr img{width:22px;height:22px;object-fit:contain}
 .rosters{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-size:13px;align-items:start}
 .rosters .vs{font-family:Cinzel,serif;color:var(--brass-lo);font-size:12px;align-self:center}
 .rosters ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -432,7 +433,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "3.0.1";
+const APP_VERSION = "3.0.2";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -605,11 +606,33 @@ async function fetchRanks(ids) {
   }
 }
 /** The lobby's level: Valve's own average badge for ranked matches, else the average current rank of the other players. */
+const POOL_MIN = 5;      // ranked players needed across your recent lobbies before estimating
+const POOL_WEIGHT = 3;   // how strongly a single match leans on your usual lobby level
+/** Usual lobby level: every ranked player met across your last 20 analysed matches. Most players in
+ *  unranked lobbies have no current rank, so one match alone rarely has enough to go on. */
+function lobbyPool() {
+  const key = state.history.length + ":" + Object.keys(state.rankCache).length;
+  if (state.poolKey === key) return state.pool;
+  const xs = [];
+  for (const a of analysed().slice(0, RATING_WINDOW)) {
+    if (a.m.info.avg_badge?.[0] > 0) continue;
+    for (const r of a.m.rows) if (r.account !== state.accountId && state.rankCache[r.account] != null) xs.push(state.rankCache[r.account]);
+  }
+  state.poolKey = key;
+  return state.pool = {avg: avg(xs), n: xs.length};
+}
 function lobbyEstimate(m) {
   const ab = m.info.avg_badge;
   if (ab && ab[0] > 0 && ab[1] > 0) return {lobby: avg([badgeIdxFromBadge(ab[0]), badgeIdxFromBadge(ab[1])]), n: m.rows.length, src: "match"};
   const xs = m.rows.filter(r => r.account !== state.accountId).map(r => state.rankCache[r.account]).filter(v => v != null);
-  return xs.length >= 4 ? {lobby: avg(xs), n: xs.length, src: "players"} : null;
+  const pool = lobbyPool();
+  if (pool.n < POOL_MIN) return xs.length >= 4 ? {lobby: avg(xs), n: xs.length, src: "players"} : null;
+  // blend this lobby's ranked players with your usual lobby level
+  return {lobby: (xs.reduce((a, b) => a + b, 0) + pool.avg * POOL_WEIGHT) / (xs.length + POOL_WEIGHT), n: xs.length, src: xs.length ? "players" : "usual"};
+}
+function noEstimateReason() {
+  if (!state.ranksLoaded) return "Looking up lobby ranks…";
+  return `Not enough ranked players in your recent lobbies yet (found ${lobbyPool().n}, need ${POOL_MIN}).`;
 }
 /** Estimated rank for one match: lobby level, nudged one sub-rank per 10 Team Impact above/below 100, capped at one tier. */
 function predicted(m) {
@@ -620,6 +643,7 @@ async function loadLobbyRanks() {
   const ids = [];
   for (const a of analysed()) if (!(a.m.info.avg_badge?.[0] > 0)) for (const r of a.m.rows) ids.push(r.account);
   await fetchRanks(ids);
+  state.ranksLoaded = true;
   renderProfileQuiet();
 }
 
@@ -731,7 +755,7 @@ function rankCard(A) {
       <div><div class="rn">${actual != null ? esc(rankName(actual)) : "Unranked"}</div><div class="rl">Actual rank</div></div>
       <div class="rec"><span class="w">${w}</span> / <span class="l">${H.length - w}</span><br><span class="muted">${H.length ? (100 * w / H.length).toFixed(1) + "%" : ""}</span></div></div>
     <div class="rankrow">${P && rankImg(P.pred) ? `<img src="${esc(rankImg(P.pred))}" alt="">` : `<div class="q">?</div>`}
-      <div><div class="rn">${P ? esc(rankName(P.pred, true)) : "Working it out…"}</div><div class="rl">Estimated rank</div></div>
+      <div><div class="rn">${P ? esc(rankName(P.pred, true)) : "Not yet"}</div><div class="rl">Estimated rank</div>${P ? "" : `<div class="muted" style="font-size:13px;margin-top:3px">${esc(noEstimateReason())}</div>`}</div>
       <div class="rec muted" style="font-size:13px">${P ? `from ${P.n}<br>matches` : ""}</div></div>
     ${verdict ? `<div class="verdict-s">${verdict}</div>` : ""}</div>`;
 }
@@ -805,7 +829,7 @@ function matchCard(h) {
       <span class="mode ${mode}">${MODE_LABEL[mode]}</span><div class="mid">#${h.match_id}</div></div>
     <div class="mcol3"><div class="kdabig"><span class="k">${h.player_kills}</span><span class="s">/</span><span class="d">${h.player_deaths}</span><span class="s">/</span><span class="a">${h.player_assists}</span></div>
       <div class="nums"><span><b>${kda}</b> KDA</span><span>${me ? `<b>${fmt(me.dmg)}</b> dmg` : ""}</span><span><b>${fmt(h.net_worth)}</b> souls</span><span><b>${fmt((h.net_worth || 0) / mins)}</b>/min</span></div></div>
-    <div class="mcol4">${me ? itemIcons(me) + `<div class="ledgerline"><span class="muted">Impact</span> <b>${Math.round(me.impact)}</b><span class="pill ${me.role}">${me.role}</span>${pr ? `<span class="muted" title="Estimate">${esc(rankName(pr.pred, true))}</span>` : ""}</div>`
+    <div class="mcol4">${me ? itemIcons(me) + `<div class="ledgerline"><span class="muted">Impact</span> <b>${Math.round(me.impact)}</b><span class="pill ${me.role}">${me.role}</span>${pr ? `<span class="estr" title="Estimated rank for this match. Lobby ${esc(rankName(pr.lobby, true))}${pr.src === "usual" ? " (no ranked players this match, so your usual lobby level)" : ` (${pr.n} ranked player${pr.n === 1 ? "" : "s"} in lobby)`}">${rankImg(pr.pred) ? `<img src="${esc(rankImg(pr.pred))}" alt="">` : ""}${esc(rankName(pr.pred, true))}</span>` : `<span class="estr muted" title="${esc(noEstimateReason())}">Est. rank –</span>`}</div>`
       : `<div class="pending">Full stats load when opened</div>`}</div>
     <div class="rosters">${m ? roster(m, myTeam) + `<span class="vs">VS</span>` + roster(m, 1 - myTeam) : ""}</div>
     <div class="chev">›</div></div>`;
@@ -873,7 +897,7 @@ function renderHeroes() {
 /* ----- profile ----- */
 function rankCheckHtml(A, rk) {
   const preds = A.slice(0, RATING_WINDOW).map(a => predicted(a.m)).filter(Boolean).map(p => p.pred).sort((a, b) => a - b);
-  if (preds.length < 3) return titled("Rank Check", `<div class="empty" style="padding:20px">Working out your predicted rank…<div class="help">It needs a few analysed matches with ranked players in the lobby.</div></div>`);
+  if (preds.length < 3) return titled("Rank Check", `<div class="empty" style="padding:20px">No predicted rank yet<div class="help">${esc(noEstimateReason())}</div></div>`);
   const pred = preds[Math.floor(preds.length / 2)];                       // median of recent match estimates
   const actual = rk ? badgeIdx(rk.rank, rk.subrank) : null;
   const card = (label, idx, sub, approx) => `<div class="rcard"><div class="tl">${label}</div>
