@@ -210,6 +210,17 @@ tr.click{cursor:pointer}
 .more{display:block;margin:14px auto 0}
 .update{display:none;margin-top:10px;padding:8px 14px;border:1px solid var(--brass);background:rgba(200,164,92,.1);font-size:15px}
 .update button{margin-left:10px;padding:4px 14px;font-size:13px}
+.rankcheck{display:grid;grid-template-columns:1fr auto 1fr 1.6fr;gap:18px;align-items:center}
+.rcard{text-align:center;background:var(--ink2);border:1px solid var(--line);padding:12px}
+.rcard .tl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.rcard img,.rcard .noimg{width:86px;height:86px;object-fit:contain;margin:6px auto;display:block}
+.rcard .noimg{font-family:Cinzel,serif;font-size:40px;line-height:86px;color:var(--brass-lo)}
+.rcard .rname{font-family:Cinzel,serif;font-size:18px;letter-spacing:.08em;color:var(--brass-hi)}
+.rcard .ts{font-size:13px;color:var(--parch-dim)}
+.vsrank{font-family:Cinzel,serif;color:var(--brass);font-size:20px;letter-spacing:.2em}
+.verdict{font-size:18px;line-height:1.4}.verdict b{color:var(--brass-hi)}
+.lobbyline{font-family:"Barlow Condensed",sans-serif;font-size:15px;color:var(--parch);margin-top:4px;letter-spacing:.04em}
+@media (max-width:900px){.rankcheck{grid-template-columns:1fr}}
 @media (max-width:800px){.rating{grid-template-columns:1fr}.profile{grid-template-columns:auto 1fr}}
 </style>
 </head>
@@ -273,7 +284,7 @@ tr.click{cursor:pointer}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -292,7 +303,7 @@ const TIERS = [
 
 const $ = s => document.querySelector(s);
 const state = {
-  accountId: null, heroes: {}, ranks: {}, names: {}, profile: null, rank: null,
+  accountId: null, heroes: {}, ranks: {}, rankImgs: {}, rankCache: {}, names: {}, profile: null, rank: null,
   history: [], lastSeen: undefined, view: "profile", current: null, shownMatch: null,
   sort: {key: "impact", dir: -1}, histShown: 50, pollTimer: null, retryTimer: null,
   backfilling: false, baseTitle: document.title,
@@ -358,7 +369,7 @@ async function loadNames(ids) {
 async function loadRank() {
   try {
     const [rank, ranks] = await Promise.all([getJSON(`/v1/players/${state.accountId}/rank`), getJSON("/v1/assets/ranks").catch(() => [])]);
-    for (const r of ranks) state.ranks[r.tier] = r.name;
+    for (const r of ranks) { state.ranks[r.tier] = r.name; state.rankImgs[r.tier] = r.images || {}; }
     state.rank = rank;
   } catch (e) { state.rank = null; }
 }
@@ -415,7 +426,46 @@ function analyse(meta) {
       else r.role = "carry";
     }
   }
-  return {info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time}, rows};
+  return {info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time, avg_badge: [info.average_badge_team0 || 0, info.average_badge_team1 || 0]}, rows};
+}
+
+/* ================= estimated rank ================= */
+// Ranks as one number: 0 = Initiate 1 … 65 = Eternus 6 (6 sub-ranks per tier).
+const badgeIdx = (tier, sub) => tier > 0 ? (tier - 1) * 6 + Math.min(6, Math.max(1, sub || 1)) - 1 : null;
+const badgeIdxFromBadge = b => b > 0 ? badgeIdx(Math.floor(b / 10), b % 10) : null;
+function idxToRank(i) { i = Math.max(0, Math.min(65, Math.round(i))); return {tier: Math.floor(i / 6) + 1, sub: i % 6 + 1}; }
+function rankName(i, approx = false) { const r = idxToRank(i); return (approx ? "≈ " : "") + (state.ranks[r.tier] || "Tier " + r.tier) + " " + r.sub; }
+function rankImg(i) { const r = idxToRank(i), im = state.rankImgs[r.tier] || {}; return im[`large_subrank${r.sub}_webp`] || im[`large_subrank${r.sub}`] || im.large_webp || im.large || ""; }
+
+/** Look up players' current official ranks (from their latest ranked match), in batches. */
+async function fetchRanks(ids) {
+  const need = [...new Set(ids)].filter(id => id && !(id in state.rankCache));
+  for (let i = 0; i < need.length; i += 200) {
+    const chunk = need.slice(i, i + 200);
+    try {
+      const got = await getJSON("/v1/players/rank?account_ids=" + chunk.join(","));
+      for (const id of chunk) state.rankCache[id] = null;
+      for (const a of got) state.rankCache[a.account_id] = a.rank > 0 ? badgeIdx(a.rank, a.subrank) : null;
+    } catch (e) { console.warn("rank lookup failed", e); }
+  }
+}
+/** The lobby's level: Valve's own average badge for ranked matches, else the average current rank of the other players. */
+function lobbyEstimate(m) {
+  const ab = m.info.avg_badge;
+  if (ab && ab[0] > 0 && ab[1] > 0) return {lobby: avg([badgeIdxFromBadge(ab[0]), badgeIdxFromBadge(ab[1])]), n: m.rows.length, src: "match"};
+  const xs = m.rows.filter(r => r.account !== state.accountId).map(r => state.rankCache[r.account]).filter(v => v != null);
+  return xs.length >= 4 ? {lobby: avg(xs), n: xs.length, src: "players"} : null;
+}
+/** Estimated rank for one match: lobby level, nudged one sub-rank per 10 Team Impact above/below 100, capped at one tier. */
+function predicted(m) {
+  const me = mine(m), L = me && lobbyEstimate(m);
+  return L ? {...L, pred: Math.max(0, Math.min(65, L.lobby + Math.max(-6, Math.min(6, (me.impact - 100) / 10))))} : null;
+}
+async function loadLobbyRanks() {
+  const ids = [];
+  for (const a of analysed()) if (!(a.m.info.avg_badge?.[0] > 0)) for (const r of a.m.rows) ids.push(r.account);
+  await fetchRanks(ids);
+  renderProfileQuiet();
 }
 
 /* ================= cache (in this browser) ================= */
@@ -454,6 +504,29 @@ function analysed() {   // history entries that have a cached in-depth analysis,
 }
 
 /* ----- profile ----- */
+function rankCheckHtml(A, rk) {
+  const preds = A.slice(0, RATING_WINDOW).map(a => predicted(a.m)).filter(Boolean).map(p => p.pred).sort((a, b) => a - b);
+  if (preds.length < 3) return titled("Rank Check", `<div class="empty" style="padding:20px">Working out your predicted rank…<div class="help">It needs a few analysed matches with ranked players in the lobby.</div></div>`);
+  const pred = preds[Math.floor(preds.length / 2)];                       // median of recent match estimates
+  const actual = rk ? badgeIdx(rk.rank, rk.subrank) : null;
+  const card = (label, idx, sub, approx) => `<div class="rcard"><div class="tl">${label}</div>
+      ${idx != null && rankImg(idx) ? `<img src="${esc(rankImg(idx))}" alt="">` : `<div class="noimg">?</div>`}
+      <div class="rname">${idx != null ? rankName(idx, approx) : "Unranked"}</div><div class="ts">${sub}</div></div>`;
+  let verdict = "Play some ranked matches to compare against your real rank.";
+  if (actual != null) {
+    const d = Math.round(pred - actual);
+    verdict = Math.abs(d) <= 1 ? "Your rank looks about right for how you play."
+      : d > 0 ? `You're playing about <b>${d} sub-rank${d === 1 ? "" : "s"} above</b> your rank${d >= 6 ? ", more than a full tier" : ""}. Expect to climb.`
+      : `You're playing about <b>${-d} sub-rank${d === -1 ? "" : "s"} below</b> your rank lately.`;
+  }
+  return titled("Rank Check", `<div class="rankcheck">
+      ${card("Actual rank", actual, "official, from your latest ranked match", false)}
+      <div class="vsrank">vs</div>
+      ${card("Predicted rank", pred, `estimate from your last ${preds.length} matches`, true)}
+      <div class="verdict">${verdict}<div class="help">The prediction looks at how strong each lobby was (Valve's average badge in ranked matches, or the other players' current ranks in unranked ones) and nudges it up or down by your Team Impact. It's a rough guide, usually within a tier, not Valve's hidden rating.</div></div>
+    </div>`);
+}
+
 function renderProfile() {
   const H = state.history, A = analysed();
   const p = state.profile, name = p?.personaname || state.names[state.accountId] || "Player " + state.accountId;
@@ -518,7 +591,7 @@ function renderProfile() {
   const bestHtml = best ? `<div class="help">Best recent match: <b style="color:var(--parch)">${esc(hero(best.me.heroId).name)}</b>, ${Math.round(best.me.impact)} impact, ${dateStr(best.h.start_time)} ·
     <a href="#" data-open="${best.h.match_id}" style="color:var(--brass)">open its ledger</a></div>` : "";
 
-  $("#v-profile").innerHTML = head + titled("Ledger Rating", ratingHtml + bestHtml) + (chart ? titled("Rating by Match", chart) : "");
+  $("#v-profile").innerHTML = head + rankCheckHtml(A, rk) + titled("Ledger Rating", ratingHtml + bestHtml) + (chart ? titled("Rating by Match", chart) : "");
   wireChart(); wireOpenLinks($("#v-profile"));
 }
 
@@ -576,11 +649,12 @@ function renderMatches() {
       <td>${h.player_kills} / <span class="muted">${h.player_deaths}</span> / ${h.player_assists}</td>
       <td>${fmt(h.net_worth)}</td><td>${h.last_hits ?? "–"}</td><td>${fmtTime(h.match_duration_s)}</td>
       <td>${me ? `<span class="pill ${me.role}">${me.role}</span>` : '<span class="muted">–</span>'}</td>
-      <td>${me ? `<b>${Math.round(me.impact)}</b>` : '<span class="muted">–</span>'}</td></tr>`;
+      <td>${me ? `<b>${Math.round(me.impact)}</b>` : '<span class="muted">–</span>'}</td>
+      <td>${(() => { const p = me && predicted(getCached(h.match_id)); return p ? `<span title="Lobby ${esc(rankName(p.lobby, true))}">${esc(rankName(p.pred, true))}</span>` : '<span class="muted">–</span>'; })()}</td></tr>`;
   }).join("");
   const more = state.history.length > state.histShown ? `<button class="more" id="more">Show more</button>` : "";
   $("#v-matches").innerHTML = titled("Match History", `<div class="tablewrap"><table>
-    <thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Hero</th><th style="text-align:left">Result</th><th>K / D / A</th><th>Souls</th><th>Last hits</th><th>Length</th><th>Role played</th><th>Impact</th></tr></thead>
+    <thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Hero</th><th style="text-align:left">Result</th><th>K / D / A</th><th>Souls</th><th>Last hits</th><th>Length</th><th>Role played</th><th>Impact</th><th>Est. rank</th></tr></thead>
     <tbody>${rows}</tbody></table></div>${more}
     <div class="help">Impact and role are filled in for your last ${BACKFILL} matches. Click any match for its full ledger; older ones load when opened.</div>`);
   wireOpenLinks($("#v-matches"));
@@ -650,7 +724,9 @@ function renderMatch() {
   const best = {};
   for (const c of COLS) if (!["hero", "name", "kda", "role", "impact"].includes(c.key)) best[c.key] = Math.max(...rows.map(r => r[c.key]).filter(v => v != null));
 
-  const youLine = me ? `<div class="you-res res ${me.team === win ? "win" : "loss"}">You were ${esc(hero(me.heroId).name)} · ${me.team === win ? "Victory" : "Defeat"} · Impact ${Math.round(me.impact)}</div>` : "";
+  const pr = me && predicted(state.current);
+  const youLine = me ? `<div class="you-res res ${me.team === win ? "win" : "loss"}">You were ${esc(hero(me.heroId).name)} · ${me.team === win ? "Victory" : "Defeat"} · Impact ${Math.round(me.impact)}</div>`
+    + (pr ? `<div class="lobbyline">Lobby ${esc(rankName(pr.lobby, true))} · your play ${esc(rankName(pr.pred, true))} <span class="muted">(estimate)</span></div>` : "") : "";
   const banner = deco(`<div class="banner">
       <div class="side king"><h2>${TEAM_NAMES[0]}</h2><div class="res ${win === 0 ? "win" : "loss"}">${win === 0 ? "Victorious" : "Defeated"}</div></div>
       <div class="vs"><b>${fmtTime(info.duration_s)}</b>Match ${esc(info.match_id)}${info.start_time ? " · " + ago(info.start_time) : ""}${youLine}</div>
@@ -707,7 +783,7 @@ async function showMatch(matchId, userPicked = false) {
   setStatus(`Fetching the ledger for match ${matchId}…`, "wait");
   try {
     state.current = await fetchMatch(matchId);
-    await loadNames(state.current.rows.map(r => r.account));
+    await Promise.all([loadNames(state.current.rows.map(r => r.account)), fetchRanks(state.current.rows.map(r => r.account))]);
     show("match");
     setStatus(state.accountId ? `Showing match ${matchId}. Watching for your next match…` : `Showing match ${matchId}.`, state.accountId ? "live" : "");
     if (!userPicked) flashTitle();
@@ -736,7 +812,7 @@ async function backfill() {
   }
   bar.style.display = "none";
   state.backfilling = false;
-  renderProfileQuiet();
+  await loadLobbyRanks();
   setStatus("Up to date. Watching for your next match…", "live");
 }
 
