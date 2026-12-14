@@ -311,7 +311,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 
 /* match cards */
 .mcards{display:flex;flex-direction:column;gap:10px}
-.mc{position:relative;display:grid;grid-template-columns:92px 150px 175px 1fr 1.25fr 22px;gap:14px;align-items:center;cursor:pointer;
+.mc{position:relative;overflow:hidden;display:grid;grid-template-columns:92px 150px 175px 1fr 1.25fr 22px;gap:14px;align-items:center;cursor:pointer;
   background:linear-gradient(90deg,rgba(111,179,138,.10),transparent 35%),linear-gradient(180deg,#1c2a25,#16211d);border:1px solid var(--line);padding:10px 12px 10px 10px;transition:border-color .15s,transform .15s}
 .mc.lose{background:linear-gradient(90deg,rgba(181,71,58,.12),transparent 35%),linear-gradient(180deg,#1c2a25,#16211d)}
 .mc:hover{border-color:var(--brass);transform:translateY(-1px)}
@@ -328,8 +328,8 @@ main .wrapin{max-width:1360px;margin:0 auto}
 .kdabig .k{color:var(--jade)}.kdabig .d{color:var(--blood)}.kdabig .a{color:var(--mother)}.kdabig .s{color:var(--parch-dim);font-weight:400;margin:0 2px}
 .mc .nums{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin-top:6px;font-size:14px;color:var(--parch-dim)}
 .mc .nums b{color:var(--parch)}
-.items{display:grid;grid-template-columns:repeat(6,30px);gap:4px}
-.items img,.items i{width:30px;height:30px;border:1px solid var(--line);background:#0b100f;display:block;object-fit:contain}
+.items{display:grid;grid-template-columns:repeat(6,minmax(16px,30px));gap:4px}
+.items img,.items i{width:100%;height:auto;aspect-ratio:1;border:1px solid var(--line);background:#0b100f;display:block;object-fit:contain}
 .items img.weapon{border-color:#b8873c}.items img.vitality{border-color:#5f9d58}.items img.spirit{border-color:#8f6bc0}
 .ledgerline{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;flex-wrap:wrap}
 .ledgerline b{font-size:18px;color:var(--brass-hi)}
@@ -432,7 +432,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
