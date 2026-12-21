@@ -364,6 +364,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 .duo{text-align:center}.duo .dn{font-size:20px;font-weight:700}.duo .dv{font-family:Cinzel,serif;font-size:40px;font-weight:900;color:var(--brass-hi)}
 .duo .dv.w{color:var(--jade)}.duo .dv.l{color:var(--blood)}
 .heroHead{display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center}
+.heroPh{width:180px;height:220px;border:2px solid var(--brass);background:linear-gradient(160deg,#2a2217,#14110c)}
 .heroHead img{width:180px;height:220px;object-fit:cover;object-position:top;border:2px solid var(--brass)}
 .heroHead h2{margin:0;font-family:Cinzel,serif;font-size:42px;letter-spacing:.08em;text-transform:uppercase}
 .tv.w{color:var(--jade)}.tv.l{color:var(--blood)}
@@ -469,7 +470,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.0";
+const APP_VERSION = "4.0.1";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -1214,7 +1215,7 @@ function compare(m, r) {
   for (const x of BENCH_METRICS) {
     const d = b[x.key]; if (!d || !(d.percentile90 > 0)) continue;   // e.g. healing on a hero that never heals
     const v = x.val(r, mins), p = pctOf(d, v);
-    if (p != null) out.push({...x, v, avg: d.avg, pct: p});
+    if (p != null) out.push({...x, v, avg: d.avg, pct: p, d});
   }
   return out.length ? out : null;
 }
@@ -1343,8 +1344,8 @@ function renderHero() {
   const topItems = Object.entries(items).sort((a, b) => b[1] - a[1]).slice(0, 12);
   // average standing across your analysed games on this hero
   const per = {}; for (const a of A) for (const c of compare(a.m, a.me) || []) (per[c.key] ||= {...c, ps: [], vs: []}).ps.push(c.pct), per[c.key].vs.push(c.v);
-  const cmp = Object.values(per).map(c => ({...c, pct: avg(c.ps), v: avg(c.vs)}));
-  root.innerHTML = `<div style="margin-top:20px"></div><div class="heroHead">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : ""}
+  const cmp = Object.values(per).map(c => { const v = avg(c.vs); return {...c, v, pct: pctOf(c.d, v) ?? avg(c.ps)}; });
+  root.innerHTML = `<div style="margin-top:20px"></div><div class="heroHead">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : `<div class="heroPh"></div>`}
       <div><h2>${esc(hh.name)}</h2><div class="tiles" style="margin-top:10px">
         <div class="tile"><div class="tl">Matches</div><div class="tv">${H.length}</div></div>
         <div class="tile"><div class="tl">Win rate</div><div class="tv ${w * 2 >= H.length ? "w" : "l"}">${H.length ? Math.round(100 * w / H.length) : 0}%</div></div>
