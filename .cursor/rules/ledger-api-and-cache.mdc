@@ -1,0 +1,44 @@
+---
+description: The Ledger API rate limits, caching, and analyse() cache-key rules
+alwaysApply: true
+---
+
+# The Ledger API and cache rules
+
+## Rate limits and caching
+
+`https://api.deadlock-api.com` is free, keyless, and fair-use limited. Stay gentle:
+
+- Poll match history every 60 s (`POLL_MS = 60_000`).
+- Wait 700 ms between backfill metadata requests (`BACKFILL_GAP_MS = 700`).
+- On HTTP 429, sleep 10 s before continuing.
+- Batch rank lookups 200 account IDs at a time (`/v1/players/rank?account_ids=`).
+- Cache each analysed match in `localStorage`.
+- Cache benchmarks (`ledger.bench.<lo>-<hi>`) for 24 h (`BENCH_TTL_MS`).
+
+The API only knows matches someone uploaded. Missing recent games are usually an ingest/upload gap, not a Ledger cache bug. `force_refetch` does not recover matches the API never received.
+
+## Cache keys
+
+Current analysed-match key: `ledger.m4.<match_id>`.
+
+If you change the shape of `analyse()` output:
+
+1. Bump the cache key (next is `ledger.m5.`).
+2. Update the purge regex in `init()`. It is currently `/^ledger\.m3?\./`, which only removes `ledger.m.*` and `ledger.m3.*`. After a bump it must also remove the previous generation (`ledger.m4.*`).
+
+Other keys in use: `ledger.account`, `ledger.depth`, `ledger.alerts`, `ledger.bench.<lo>-<hi>`.
+
+When `localStorage` is full, the app drops the oldest 50 `ledger.m4.*` entries.
+
+## Data facts agents must not regress
+
+- Support healing: prefer `teammate_healing`. `player_healing` includes self-heal and is only a fallback.
+- Shields: use `absorption_provided`. `teammate_barriering` is always 0.
+- Tank credit uses `tank / sqrt(1 + deaths)` so feeding is not rewarded.
+- Unranked matches have `average_badge_team0/1 = 0`. Do not require a lobby badge, or ≥ 4 ranked players in one lobby, to estimate rank.
+- History `match_result` is the winning team, not the player's win/loss.
+
+## Testing
+
+There is no automated test suite. After behaviour changes, test against the live API in a real browser. Elliott's friend code is `96873429`.

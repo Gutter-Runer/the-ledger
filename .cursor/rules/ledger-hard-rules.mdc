@@ -1,0 +1,46 @@
+---
+description: The Ledger hard rules — static single-file app, game isolation, licence, versioning, branding
+alwaysApply: true
+---
+
+# The Ledger hard rules
+
+This repo is only The Ledger (https://gutter-runer.github.io/the-ledger/). Do not add unrelated projects, game mods, installers, or announcer/voice pipelines.
+
+## Architecture
+
+- Keep the app as one self-contained static `index.html` (vanilla HTML/CSS/JS).
+- No framework, no build step, no backend. GitHub Pages serves the repo root as-is.
+- Data comes only from the public Deadlock API at `https://api.deadlock-api.com`. Do not add other APIs, keys, or a proxy.
+- Browser state and caching stay in `localStorage`.
+
+## Game isolation
+
+- Never inject into the game, overlay the game process, or read game memory.
+- Never modify game files, VPKs, `gameinfo.gi`, or any Deadlock install path.
+- The Ledger is a separate web app that only reads public match records.
+
+## Licence
+
+- The licence stays all-rights-reserved (`LICENSE`: © 2026 Gutter-Runer).
+- Do not add MIT, GPL, Apache, or any other open-source licence.
+- Keep the footer notice "© 2026 Gutter-Runer".
+- The repo is public so GitHub Pages can host it; that does not grant reuse rights.
+
+## Releases
+
+- A user-facing app release bumps `APP_VERSION` in `index.html` **and** `version` in `version.json` to the same new value, then lands on `main`.
+- If those two values differ, open pages either loop the "Update now" banner or never show it.
+- Docs, rules, and other non-app changes do not bump the app version.
+- `checkForUpdate()` only runs when the page is served over `http`/`https`. Point people at the hosted URL.
+
+## Design
+
+- Keep the 1920s art-deco/occult look: dark teal `#0d1413`, brass/gold accents, Hidden King gold vs Archmother blue team colours, Cinzel / Barlow Condensed / Cormorant Garamond.
+- Keep The Ledger's own name, sigil, and branding.
+- Do not copy other trackers' branding (including "Deadlock Labs"). Layout/UX inspiration is allowed; names, logos, palettes, and copy are not.
+
+## Estimates
+
+- Rank predictions and similar derived numbers must be labelled as estimates (`≈`, "estimate").
+- Never present a predicted rank as Valve's MMR or as an official rank.
