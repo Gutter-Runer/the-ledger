@@ -348,6 +348,38 @@ main .wrapin{max-width:1360px;margin:0 auto}
 /* hero table portraits */
 .htable img{width:34px;height:34px}
 
+/* v4 */
+.vsline{font-size:13px;color:var(--brass-hi);margin-top:5px}.vsline b{color:var(--jade)}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cmprow{display:grid;grid-template-columns:190px 1fr 170px 100px;gap:12px;align-items:center;font-size:15px}
+.cbar{position:relative;height:10px;background:#0b100f;border:1px solid var(--line)}
+.cmid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--parch-dim)}
+.cfill{position:absolute;top:0;bottom:0}.cfill.up{background:linear-gradient(90deg,rgba(111,179,138,.4),var(--jade))}.cfill.down{background:linear-gradient(90deg,var(--blood),rgba(181,71,58,.4))}
+.cp{font-weight:700;text-align:right}
+.tonight{display:flex;gap:26px;align-items:center;flex-wrap:wrap;border:1px solid var(--brass-lo);background:linear-gradient(90deg,rgba(200,164,92,.16),rgba(200,164,92,.03));padding:12px 18px;margin-bottom:16px}
+.tonight .tl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.tonight .tv{font-size:24px;font-weight:700}
+.tbest{display:flex;gap:10px;align-items:center;cursor:pointer;margin-left:auto}.tbest img{width:40px;height:40px;border-radius:50%;border:1px solid var(--brass)}
+.squadtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.duo{text-align:center}.duo .dn{font-size:20px;font-weight:700}.duo .dv{font-family:Cinzel,serif;font-size:40px;font-weight:900;color:var(--brass-hi)}
+.duo .dv.w{color:var(--jade)}.duo .dv.l{color:var(--blood)}
+.heroHead{display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center}
+.heroHead img{width:180px;height:220px;object-fit:cover;object-position:top;border:2px solid var(--brass)}
+.heroHead h2{margin:0;font-family:Cinzel,serif;font-size:42px;letter-spacing:.08em;text-transform:uppercase}
+.tv.w{color:var(--jade)}.tv.l{color:var(--blood)}
+.buildrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.bitem{display:flex;align-items:center;gap:8px;background:var(--ink2);border:1px solid var(--line);padding:5px 8px}
+.bitem img{width:34px;height:34px;border:1px solid var(--line)}.bitem span:nth-child(2){flex:1}
+.bitem img.weapon{border-color:#b8873c}.bitem img.vitality{border-color:#5f9d58}.bitem img.spirit{border-color:#8f6bc0}
+.tbuild{display:inline-flex;gap:2px}.tbuild img{width:20px;height:20px;border:1px solid var(--line)}
+.tbuild img.weapon{border-color:#b8873c}.tbuild img.vitality{border-color:#5f9d58}.tbuild img.spirit{border-color:#8f6bc0}
+.sharebar{display:flex;justify-content:flex-end;margin-top:10px}
+.phead .meta button+button{margin-left:-6px}
+.modal{position:fixed;inset:0;background:rgba(5,8,7,.8);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.mbox{background:var(--panel);border:1px solid var(--brass);padding:16px;max-width:900px;width:100%}
+.mbox img{width:100%;display:block;border:1px solid var(--line)}
+.mrow{display:flex;gap:10px;justify-content:center;margin-top:12px}
+@media (max-width:800px){.cmprow{grid-template-columns:1fr 90px}.cmprow .cbar{grid-column:1/-1;order:3}.heroHead{grid-template-columns:1fr}.heroHead img{width:140px;height:170px}}
 @media (max-width:1250px){
   .mc{grid-template-columns:84px 140px 165px 1fr 22px}.mc .rosters{display:none}
 }
@@ -394,6 +426,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
       <button data-v="matches" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Matches</button>
       <button data-v="heroes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Heroes</button>
       <button data-v="performance" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Performance</button>
+      <button data-v="squad" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c.8-3 3-5 6-5s5.2 2 6 5M14 15.5c.6-.3 1.3-.5 2-.5 3 0 5.2 2 6 5"/></svg>Squad</button>
       <button data-v="match" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2.5"/></svg>Match Ledger</button>
     </nav>
 
@@ -404,6 +437,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
       <div class="row"><input id="mid" placeholder="Open match ID" autocomplete="off"><button id="open">Open</button></div>
     </div>
 
+    <div class="track" style="margin-top:10px"><button id="alerts" style="clip-path:none;font-size:13px;letter-spacing:.08em">🔕 Match alerts off</button></div>
     <div class="foot">Data from <a href="https://deadlock-api.com" target="_blank" rel="noopener">deadlock-api.com</a>. Reads public match records only and never touches the game.<br>© 2026 Gutter-Runer · <span id="ver"></span></div>
   </aside>
 
@@ -417,6 +451,8 @@ main .wrapin{max-width:1360px;margin:0 auto}
     <section id="v-matches" class="view" style="display:none"></section>
     <section id="v-heroes" class="view" style="display:none"></section>
     <section id="v-performance" class="view" style="display:none"></section>
+    <section id="v-squad" class="view" style="display:none"></section>
+    <section id="v-hero" class="view" style="display:none"></section>
     <section id="v-match" class="view" style="display:none"></section>
 
     <div id="welcome" class="deco">
@@ -433,11 +469,12 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "3.0.2";
+const APP_VERSION = "4.0.0";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
-const BACKFILL = 50;             // matches analysed in depth for the rating
+const BACKFILL_STEP = 50;        // matches analysed in depth for the rating (more on request)
+const depth = () => Math.max(BACKFILL_STEP, +localStorage.getItem("ledger.depth") || BACKFILL_STEP);
 const BACKFILL_GAP_MS = 700;     // be gentle with the free API
 const RATING_WINDOW = 20;        // Ledger Rating = average of your last 20 analysed matches
 const STEAM64_BASE = 76561197960265728n;
@@ -566,7 +603,9 @@ function analyse(meta) {
       items: [...new Set((p.items || []).filter(it => !it.sold_time_s).map(it => it.item_id))].slice(-24),
     };
   });
-  const areas = ["dmg", "support", "tank", "obj", "cc", "kp"];
+  // Soaking damage only helps if you live through it: discount tanking by deaths so feeding isn't rewarded.
+  for (const r of rows) r.tankEff = r.tank / Math.sqrt(1 + r.deaths);
+  const areas = ["dmg", "support", "tankEff", "obj", "cc", "kp"];
   for (const t of [0, 1]) {
     const team = rows.filter(r => r.team === t);
     const teamKills = team.reduce((a, r) => a + r.kills, 0);
@@ -578,11 +617,19 @@ function analyse(meta) {
       // Role actually played this match, from what the player did rather than the hero picked.
       const even = 1 / team.length;
       if (share("support") >= Math.max(0.3, even * 1.8) && r.support / mins >= 250) r.role = "support";
-      else if (share("tank") > even * 1.15 && share("tank") > share("dmg")) r.role = "frontline";
+      else if (share("tankEff") > even * 1.15 && share("tankEff") > share("dmg")) r.role = "frontline";
       else r.role = "carry";
     }
   }
-  return {info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time, avg_badge: [info.average_badge_team0 || 0, info.average_badge_team1 || 0]}, rows};
+  // team souls and hero damage over time, from each player's stat snapshots
+  const tmap = new Map();
+  for (const p of info.players || []) for (const st of p.stats || []) {
+    const e = tmap.get(st.time_stamp_s) || {nw: [0, 0], dmg: [0, 0]};
+    const t = (p.team ?? 0) ? 1 : 0; e.nw[t] += st.net_worth || 0; e.dmg[t] += st.player_damage || 0; tmap.set(st.time_stamp_s, e);
+  }
+  const ts = [...tmap.keys()].sort((a, b) => a - b);
+  const tl = {t: ts, nw: [ts.map(t => tmap.get(t).nw[0]), ts.map(t => tmap.get(t).nw[1])], dmg: [ts.map(t => tmap.get(t).dmg[0]), ts.map(t => tmap.get(t).dmg[1])]};
+  return {tl, info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time, avg_badge: [info.average_badge_team0 || 0, info.average_badge_team1 || 0]}, rows};
 }
 
 /* ================= estimated rank ================= */
@@ -645,15 +692,16 @@ async function loadLobbyRanks() {
   await fetchRanks(ids);
   state.ranksLoaded = true;
   renderProfileQuiet();
+  loadBench();
 }
 
 /* ================= cache (in this browser) ================= */
-const cacheKey = id => "ledger.m3." + id;   // v3 adds items; older caches are dropped on start
+const cacheKey = id => "ledger.m4." + id;   // v3 adds items; older caches are dropped on start
 function getCached(id) { try { return JSON.parse(localStorage.getItem(cacheKey(id))); } catch { return null; } }
 function putCached(m) {
   try { localStorage.setItem(cacheKey(m.info.match_id), JSON.stringify(m)); }
   catch (e) { // storage full: drop the oldest cached matches
-    const keys = Object.keys(localStorage).filter(k => k.startsWith("ledger.m3.")).sort();
+    const keys = Object.keys(localStorage).filter(k => k.startsWith("ledger.m4.")).sort();
     keys.slice(0, 50).forEach(k => localStorage.removeItem(k));
     try { localStorage.setItem(cacheKey(m.info.match_id), JSON.stringify(m)); } catch {}
   }
@@ -666,7 +714,7 @@ async function fetchMatch(id) {
 function mine(m) { return m && m.rows.find(r => r.account === state.accountId); }
 
 /* ================= views ================= */
-const VIEWS = ["overview", "matches", "heroes", "performance", "match"];
+const VIEWS = ["overview", "matches", "heroes", "performance", "squad", "hero", "match"];
 function show(view) {
   state.view = view;
   for (const b of document.querySelectorAll("#nav button")) { b.disabled = false; b.classList.toggle("on", b.dataset.v === view); }
@@ -679,7 +727,7 @@ function show(view) {
 function renderAll() {
   $("#phead").style.display = state.accountId && state.view !== "match" ? "" : "none";
   if (state.accountId) renderHead();
-  ({overview: renderOverview, matches: renderMatches, heroes: renderHeroes, performance: renderPerformance, match: renderMatch})[state.view]?.();
+  ({overview: renderOverview, matches: renderMatches, heroes: renderHeroes, performance: renderPerformance, squad: renderSquad, hero: renderHero, match: renderMatch})[state.view]?.();
 }
 const renderProfileQuiet = () => renderAll();
 
@@ -727,9 +775,10 @@ function renderHead() {
     ${p?.avatarfull ? `<img class="av" src="${esc(p.avatarfull)}" alt="">` : `<div class="av"></div>`}
     <div><h2>${esc(name)}</h2>
       <div class="meta"><span>#${state.accountId}</span><span>${state.history.length} matches on record</span>
-      <span>${state.syncedAt ? "Synced " + ago(state.syncedAt) : "Syncing…"}</span><button id="refresh">↻ Refresh</button></div></div>
+      <span>${state.syncedAt ? "Synced " + ago(state.syncedAt) : "Syncing…"}</span><button id="refresh">↻ Refresh</button><button id="shareProfile">⤴ Share</button></div></div>
     ${s ? `<div class="streak"><div class="tl">${s.w ? "Win" : "Loss"} streak</div><div class="sv ${s.w ? "w" : "l"}">${s.n}${s.w ? "W" : "L"}</div><div class="ss">last result ${ago(state.history[0].start_time)}</div></div>` : ""}
   </div>`;
+  $("#shareProfile").onclick = shareProfile;
   $("#refresh").onclick = () => { setStatus("Refreshing…", "wait"); loadRank().then(renderAll); poll(); };
 }
 
@@ -830,7 +879,7 @@ function matchCard(h) {
     <div class="mcol3"><div class="kdabig"><span class="k">${h.player_kills}</span><span class="s">/</span><span class="d">${h.player_deaths}</span><span class="s">/</span><span class="a">${h.player_assists}</span></div>
       <div class="nums"><span><b>${kda}</b> KDA</span><span>${me ? `<b>${fmt(me.dmg)}</b> dmg` : ""}</span><span><b>${fmt(h.net_worth)}</b> souls</span><span><b>${fmt((h.net_worth || 0) / mins)}</b>/min</span></div></div>
     <div class="mcol4">${me ? itemIcons(me) + `<div class="ledgerline"><span class="muted">Impact</span> <b>${Math.round(me.impact)}</b><span class="pill ${me.role}">${me.role}</span>${pr ? `<span class="estr" title="Estimated rank for this match. Lobby ${esc(rankName(pr.lobby, true))}${pr.src === "usual" ? " (no ranked players this match, so your usual lobby level)" : ` (${pr.n} ranked player${pr.n === 1 ? "" : "s"} in lobby)`}">${rankImg(pr.pred) ? `<img src="${esc(rankImg(pr.pred))}" alt="">` : ""}${esc(rankName(pr.pred, true))}</span>` : `<span class="estr muted" title="${esc(noEstimateReason())}">Est. rank –</span>`}</div>`
-      : `<div class="pending">Full stats load when opened</div>`}</div>
+      + highlightLine(m, me) : `<div class="pending">Full stats load when opened</div>`}</div>
     <div class="rosters">${m ? roster(m, myTeam) + `<span class="vs">VS</span>` + roster(m, 1 - myTeam) : ""}</div>
     <div class="chev">›</div></div>`;
 }
@@ -846,12 +895,13 @@ function renderOverview() {
   const root = $("#v-overview");
   root.innerHTML = `<div class="ov">
     <div class="col">${rankCard(A)}${ratingCard(A)}${perfCard(list)}${topHeroesCard(list)}</div>
-    <div class="col"><div class="histhead"><h3>Match History</h3>${filtersHtml()}</div>
+    <div class="col">${tonightCard()}<div class="histhead"><h3>Match History</h3>${filtersHtml()}</div>
       ${cardsHtml(recent)}${list.length > 10 ? `<button class="morebtn" id="seeAll">See all ${list.length} matches</button>` : ""}</div></div>`;
   wireFilters(root); wireCards(root); ensureNames(recent);
   if ($("#seeAll")) $("#seeAll").onclick = () => show("matches");
   if ($("#toPerf")) $("#toPerf").onclick = e => { e.preventDefault(); show("performance"); };
-  for (const t of root.querySelectorAll(".th[data-hero]")) t.onclick = () => { state.filter.hero = +t.dataset.hero; show("matches"); };
+  for (const t of root.querySelectorAll(".th[data-hero]")) t.onclick = () => openHero(t.dataset.hero);
+  for (const t of root.querySelectorAll(".tbest[data-open]")) t.onclick = () => showMatch(t.dataset.open, true);
 }
 
 /* ----- all matches ----- */
@@ -860,7 +910,7 @@ function renderMatches() {
   const root = $("#v-matches");
   root.innerHTML = `<div style="margin-top:20px"><div class="histhead"><h3>All Matches</h3>${filtersHtml()}</div>
     ${cardsHtml(shown)}${list.length > shown.length ? `<button class="morebtn" id="more">Show more</button>` : ""}
-    <div class="help">Impact, items and teams are filled in for your last ${BACKFILL} matches. Older ones load when opened.</div></div>`;
+    <div class="help">Impact, items and teams are filled in for your last ${depth()} matches. Older ones load when opened.</div></div>`;
   wireFilters(root); wireCards(root); ensureNames(shown);
   if ($("#more")) $("#more").onclick = () => { state.histShown += 20; renderMatches(); };
 }
@@ -889,9 +939,9 @@ function renderHeroes() {
   const root = $("#v-heroes");
   root.innerHTML = `<div style="margin-top:20px"><div class="histhead"><h3>Heroes</h3>${filtersHtml()}</div>` + deco(`<div class="tablewrap"><table class="htable">
     <thead><tr><th style="text-align:left">Hero</th><th>Matches</th><th>Win rate</th><th>Avg K / D / A</th><th>KDA</th><th>Avg souls</th><th>Avg impact</th><th>Usual role</th><th>Last played</th></tr></thead>
-    <tbody>${rows}</tbody></table></div><div class="help">Click a hero to see its matches. Avg impact uses your analysed recent matches (count in brackets).</div>`) + `</div>`;
+    <tbody>${rows}</tbody></table></div><div class="help">Click a hero for its page. Avg impact uses your analysed recent matches (count in brackets).</div>`) + `</div>`;
   wireFilters(root);
-  for (const tr of root.querySelectorAll("tr[data-hero]")) tr.onclick = () => { state.filter.hero = +tr.dataset.hero; show("matches"); };
+  for (const tr of root.querySelectorAll("tr[data-hero]")) tr.onclick = () => openHero(tr.dataset.hero);
 }
 
 /* ----- profile ----- */
@@ -965,14 +1015,16 @@ function renderPerformance() {
   }
 
   const chart = A.length >= 2 ? `<div class="chartlegend"><span><i class="sw" style="background:var(--brass-hi)"></i>Win</span><span><i class="sw" style="background:var(--brass-lo)"></i>Loss</span><span><i class="swl"></i>10-match average</span><span><i class="swl" style="background:none;border-top:1px dashed var(--brass-lo)"></i>Fair share (100)</span></div>
-    <div class="chartwrap" id="chartwrap">${chartSVG([...A].slice(0, BACKFILL).reverse())}</div>` : "";
+    <div class="chartwrap" id="chartwrap">${chartSVG([...A].slice(0, 100).reverse())}</div>` : "";
 
   const best = [...A].sort((a, b) => b.me.impact - a.me.impact)[0];
-  const bestHtml = best ? `<div class="help">Best recent match: <b style="color:var(--parch)">${esc(hero(best.me.heroId).name)}</b>, ${Math.round(best.me.impact)} impact, ${dateStr(best.h.start_time)} ·
-    <a href="#" data-open="${best.h.match_id}" style="color:var(--brass)">open its ledger</a></div>` : "";
+  const moreHtml = state.history.length > depth() ? `<div class="help">${A.length} of ${state.history.length} matches analysed. <button id="deeper" style="margin-left:8px;padding:4px 14px;font-size:13px">Analyse ${BACKFILL_STEP} more</button></div>` : "";
+  const bestHtml = moreHtml + (best ? `<div class="help">Best recent match: <b style="color:var(--parch)">${esc(hero(best.me.heroId).name)}</b>, ${Math.round(best.me.impact)} impact, ${dateStr(best.h.start_time)} ·
+    <a href="#" data-open="${best.h.match_id}" style="color:var(--brass)">open its ledger</a></div>` : "");
 
   $("#v-performance").innerHTML = `<div style="margin-top:20px"></div>` + rankCheckHtml(A, rk) + titled("Ledger Rating", ratingHtml + bestHtml) + (chart ? titled("Rating by Match", chart) : "");
   wireChart(); wireOpenLinks($("#v-performance"));
+  if ($("#deeper")) $("#deeper").onclick = () => { localStorage.setItem("ledger.depth", String(depth() + BACKFILL_STEP)); backfill(); };
 }
 
 function chartSVG(series) {
@@ -1034,6 +1086,7 @@ const COLS = [
   {key: "mitig", label: "Dmg Mitigated", group: "Frontline"},
   {key: "obj", label: "Objective Dmg", group: "Objectives", g: true},
   {key: "souls", label: "Souls", group: "Economy", g: true},
+  {key: "build", label: "Build", group: "Economy", sortVal: r => (r.items || []).length, fmt: r => `<span class="tbuild">${(r.items || []).map(id => state.items[id]).filter(Boolean).slice(-12).map(it => `<img class="${esc(it.slot)}" src="${esc(it.img)}" title="${esc(it.name)}" alt="">`).join("")}</span>`},
 ];
 const AWARDS = [
   {name: "Lifeline", desc: "Most healing & shields for teammates", key: "support"},
@@ -1051,7 +1104,7 @@ function renderMatch() {
   const me = mine(state.current);
   const win = info.winning_team ?? 0;
   const best = {};
-  for (const c of COLS) if (!["hero", "name", "kda", "role", "impact"].includes(c.key)) best[c.key] = Math.max(...rows.map(r => r[c.key]).filter(v => v != null));
+  for (const c of COLS) if (!["hero", "name", "kda", "role", "impact", "build"].includes(c.key)) best[c.key] = Math.max(...rows.map(r => r[c.key]).filter(v => v != null));
 
   const pr = me && predicted(state.current);
   const youLine = me ? `<div class="you-res res ${me.team === win ? "win" : "loss"}">You were ${esc(hero(me.heroId).name)} · ${me.team === win ? "Victory" : "Defeat"} · Impact ${Math.round(me.impact)}</div>`
@@ -1088,11 +1141,16 @@ function renderMatch() {
     return `<td class="${c.g ? "g" : ""}${isBest ? " best" : ""}">${html}</td>`;
   }).join("") + "</tr>").join("");
 
-  $("#v-match").innerHTML = banner + titled("Unsung Heroes", `<div class="awards">${awards}</div>`) + titled("The Full Ledger", `
+  const cmp = me && compare(state.current, me);
+  const cmpHtml = me ? titled("You vs. Players Like You", cmp ? compareBars(cmp) + `<div class="help">Your ${esc(hero(me.heroId).name)} game placed among single matches of ${esc(hero(me.heroId).name)} players at ${esc(state.bench.label)} (last 30 days).</div>`
+    : `<div class="muted">${state.bench ? "No comparison data for this hero yet." : "Comparison appears once your rank or estimated rank is known."}</div>`) : "";
+  const tlHtml = state.current.tl ? timelineSVG(state.current.tl) : "";
+  $("#v-match").innerHTML = (me ? `<div class="sharebar"><button id="shareMatch">⤴ Share as image</button></div>` : "") + banner + cmpHtml + titled("Unsung Heroes", `<div class="awards">${awards}</div>`)
+    + (tlHtml ? titled("Soul Lead Over Time", tlHtml) : "") + titled("The Full Ledger", `
     <div class="tablewrap"><table><thead><tr class="groups">${groups}</tr><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
     <div class="legend">
       <div><b>Team Impact</b>: share of your team's damage, healing & shields, damage soaked, objective damage, crowd control and kill participation, averaged. 100 = an even share.</div>
-      <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing/shields), <i>frontline</i> (soaked more than their share) or <i>carry</i>.</div>
+      <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing/shields), <i>frontline</i> (soaked more than their share) or <i>carry</i>. Soaking counts for less the more often you died.</div>
       <div><b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
       <div><b>Shields Given</b>: barriers on teammates. <b>Dmg Mitigated</b>: damage prevented by resist and defensive items. ✦ = best in the match.</div>
     </div>`);
@@ -1101,8 +1159,304 @@ function renderMatch() {
     state.sort = {key: k, dir: state.sort.key === k ? -state.sort.dir : (["hero", "name", "role"].includes(k) ? 1 : -1)};
     renderMatch();
   };
+  if ($("#shareMatch")) $("#shareMatch").onclick = shareMatch;
 }
 
+
+
+/* ================= v4: compare with players like you ================= */
+const BENCH_TTL_MS = 24 * 3600 * 1000;
+const BENCH_METRICS = [
+  {key: "player_damage_per_min", label: "Hero damage / min", val: (r, mins) => r.dmg / mins},
+  {key: "teammate_healing", label: "Healing teammates", val: r => r.heal},
+  {key: "player_damage_taken_per_min", label: "Damage soaked / min", val: (r, mins) => r.taken / mins},
+  {key: "boss_damage_per_min", label: "Objective damage / min", val: (r, mins) => r.obj / mins},
+  {key: "heal_prevented", label: "Anti-heal", val: r => r.antiheal},
+  {key: "kda", label: "KDA", val: r => (r.kills + r.assists) / Math.max(1, r.deaths), dec: 2},
+  {key: "net_worth_per_min", label: "Souls / min", val: (r, mins) => r.souls / mins},
+];
+/** The rank window to compare against: your actual rank, else your estimated rank, one tier either side. */
+function benchCentre() {
+  const rk = state.rank && state.rank.rank ? badgeIdx(state.rank.rank, state.rank.subrank) : null;
+  return rk ?? predictedOverall(analysed())?.pred ?? null;
+}
+async function loadBench() {
+  const c = benchCentre(); if (c == null) return;
+  const tier = idxToRank(c).tier, lo = Math.max(1, tier - 1), hi = Math.min(11, tier + 1);
+  const key = `ledger.bench.${lo}-${hi}`;
+  if (state.bench?.key === key) return;
+  let data = null;
+  try { const c2 = JSON.parse(localStorage.getItem(key)); if (c2 && Date.now() - c2.at < BENCH_TTL_MS) data = c2.heroes; } catch {}
+  if (!data) {
+    try {
+      const rows = await getJSON(`/v1/analytics/player-stats/metrics?bucket=hero&min_average_badge=${lo * 10 + 1}&max_average_badge=${hi * 10 + 6}`);
+      data = {};
+      for (const r of rows) { data[r.bucket] = {}; for (const m of BENCH_METRICS) if (r[m.key]) data[r.bucket][m.key] = r[m.key]; }
+      for (const k of Object.keys(localStorage)) if (k.startsWith("ledger.bench.")) localStorage.removeItem(k);
+      localStorage.setItem(key, JSON.stringify({at: Date.now(), heroes: data}));
+    } catch (e) { console.warn("comparison data unavailable", e); return; }
+  }
+  state.bench = {key, heroes: data, label: lo === hi ? state.ranks[lo] : `${state.ranks[lo] || "Tier " + lo}–${state.ranks[hi] || "Tier " + hi}`};
+  renderAll();
+}
+/** Where a value sits among single matches of that hero, from the published percentiles. */
+function pctOf(d, v) {
+  const ps = [1, 5, 10, 25, 50, 75, 90, 95, 99], qs = ps.map(p => d["percentile" + p]);
+  if (qs.some(q => q == null)) return null;
+  if (v <= qs[0]) return 1;
+  for (let i = 1; i < qs.length; i++) if (v <= qs[i]) return qs[i] === qs[i - 1] ? ps[i] : ps[i - 1] + (ps[i] - ps[i - 1]) * (v - qs[i - 1]) / (qs[i] - qs[i - 1]);
+  return 99.5;
+}
+function compare(m, r) {
+  const b = state.bench?.heroes?.[r.heroId]; if (!b) return null;
+  const mins = Math.max(1, (m.info.duration_s || 1) / 60);
+  const out = [];
+  for (const x of BENCH_METRICS) {
+    const d = b[x.key]; if (!d || !(d.percentile90 > 0)) continue;   // e.g. healing on a hero that never heals
+    const v = x.val(r, mins), p = pctOf(d, v);
+    if (p != null) out.push({...x, v, avg: d.avg, pct: p});
+  }
+  return out.length ? out : null;
+}
+const topPct = p => Math.max(1, Math.round(100 - p));
+function highlightLine(m, r) {
+  const c = compare(m, r); if (!c) return "";
+  const best = [...c].sort((a, b) => b.pct - a.pct)[0];
+  if (best.pct < 60) return `<div class="vsline muted" title="Compared with ${esc(hero(r.heroId).name)} players at ${esc(state.bench.label)}">Quiet game for a ${esc(hero(r.heroId).name)} at ${esc(state.bench.label)}</div>`;
+  return `<div class="vsline" title="Compared with single matches of ${esc(hero(r.heroId).name)} players at ${esc(state.bench.label)}">★ ${esc(best.label)}: <b>top ${topPct(best.pct)}%</b> of ${esc(hero(r.heroId).name)} players at ${esc(state.bench.label)}</div>`;
+}
+function compareBars(c) {
+  return `<div class="cmp">${c.map(x => `<div class="cmprow"><span class="cl">${esc(x.label)}</span>
+    <span class="cbar"><span class="cmid"></span><span class="cfill ${x.pct >= 50 ? "up" : "down"}" style="left:${Math.min(50, x.pct)}%;width:${Math.abs(x.pct - 50)}%"></span></span>
+    <span class="cv"><b>${x.dec ? x.v.toFixed(x.dec) : fmt(x.v)}</b> <span class="muted">avg ${x.dec ? x.avg.toFixed(x.dec) : fmt(x.avg)}</span></span>
+    <span class="cp ${x.pct >= 50 ? "w" : "l"}">${x.pct >= 50 ? "top " + topPct(x.pct) + "%" : "bottom " + Math.max(1, Math.round(x.pct)) + "%"}</span></div>`).join("")}</div>`;
+}
+
+/* ================= v4: tonight recap + alerts ================= */
+function tonight() {
+  const H = state.history; if (!H.length || Date.now() / 1000 - H[0].start_time > 12 * 3600) return null;
+  const s = [H[0]];
+  for (let i = 1; i < H.length && H[i - 1].start_time - H[i].start_time < 3 * 3600 && s.length < 30; i++) s.push(H[i]);
+  return s;
+}
+function tonightCard() {
+  const s = tonight(); if (!s) return "";
+  const w = s.filter(won).length;
+  const an = s.map(h => ({h, me: mine(getCached(h.match_id))})).filter(x => x.me);
+  const avgImp = avg(an.map(x => x.me.impact));
+  const rating = avg(analysed().slice(0, RATING_WINDOW).map(a => a.me.impact));
+  const best = [...an].sort((a, b) => b.me.impact - a.me.impact)[0];
+  return `<div class="tonight"><div><div class="tl">${new Date(s[s.length - 1].start_time * 1000).getHours() >= 17 || new Date(s[0].start_time * 1000).getHours() < 5 ? "Tonight" : "This session"}</div>
+      <div class="tv">${s.length} game${s.length === 1 ? "" : "s"} · <span class="w">${w}W</span> <span class="l">${s.length - w}L</span></div></div>
+    ${avgImp != null ? `<div><div class="tl">Session impact</div><div class="tv">${Math.round(avgImp)} ${rating != null ? `<span class="${avgImp >= rating ? "w" : "l"}" style="font-size:16px">${avgImp >= rating ? "▲" : "▼"} vs ${Math.round(rating)} usual</span>` : ""}</div></div>` : ""}
+    ${best ? `<div class="tbest" data-open="${best.h.match_id}">${heroImg(best.me.heroId)}<div><div class="tl">Best game</div><div><b>${esc(hero(best.me.heroId).name)}</b> · ${Math.round(best.me.impact)} impact</div></div></div>` : ""}
+  </div>`;
+}
+const alertsOn = () => localStorage.getItem("ledger.alerts") === "1";
+async function toggleAlerts() {
+  if (alertsOn()) { localStorage.removeItem("ledger.alerts"); paintAlerts(); return; }
+  if ("Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch {} }
+  localStorage.setItem("ledger.alerts", "1"); paintAlerts(); chime();
+}
+function paintAlerts() { const b = $("#alerts"); if (b) b.innerHTML = alertsOn() ? "🔔 Match alerts on" : "🔕 Match alerts off"; }
+function chime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [[784, 0], [1046.5, 0.16], [1318.5, 0.32]].forEach(([f, t]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.9);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 1);
+    });
+  } catch {}
+}
+function announce(m) {
+  if (!alertsOn()) return;
+  chime();
+  const me = mine(m); if (!me || !("Notification" in window) || Notification.permission !== "granted") return;
+  const w = me.team === m.info.winning_team;
+  try { new Notification(`Ledger ready: ${hero(me.heroId).name} · ${w ? "Victory" : "Defeat"}`, {body: `Impact ${Math.round(me.impact)} as ${me.role} · ${me.kills}/${me.deaths}/${me.assists}`, icon: "icon-192.png", tag: "ledger-" + m.info.match_id}); } catch {}
+}
+
+/* ================= v4: squad ================= */
+async function loadSquad() {
+  if (state.squad || state.squadLoading || !state.accountId) return;
+  state.squadLoading = true;
+  try {
+    const mates = await getJSON(`/v1/players/${state.accountId}/mate-stats`);
+    const friends = mates.filter(m => m.matches_played >= 5).sort((a, b) => b.matches_played - a.matches_played).slice(0, 15);
+    await Promise.all([loadNames(friends.map(f => f.mate_id)), fetchRanks(friends.map(f => f.mate_id))]);
+    state.squad = friends.map(f => ({...f, set: new Set(f.matches)}));
+  } catch (e) { state.squad = []; state.squadError = e.message; }
+  state.squadLoading = false;
+  renderAll();
+}
+function renderSquad() {
+  const root = $("#v-squad");
+  if (!state.squad) { root.innerHTML = `<div style="margin-top:20px"></div>` + titled("Squad", `<div class="empty">Finding the people you play with…</div>`); loadSquad(); return; }
+  if (!state.squad.length) { root.innerHTML = `<div style="margin-top:20px"></div>` + titled("Squad", `<div class="empty">No regular teammates found yet${state.squadError ? " (" + esc(state.squadError) + ")" : ""}. Friends show up here once you've played 5 or more matches together.</div>`); return; }
+  const A = analysed();
+  const imp = id => { const xs = []; for (const a of A) { const r = a.m.rows.find(r => r.account === id); if (r && r.team === a.me.team) xs.push(r.impact); } return {r: avg(xs), n: xs.length}; };
+  const people = [{mate_id: state.accountId, me: true, matches_played: state.history.length, wins: state.history.filter(won).length}, ...state.squad]
+    .map(p => ({...p, imp: imp(p.mate_id), wr: p.matches_played ? 100 * p.wins / p.matches_played : 0, rank: state.rankCache[p.mate_id] ?? (p.me && state.rank?.rank ? badgeIdx(state.rank.rank, state.rank.subrank) : null)}));
+  const board = [...people].sort((a, b) => (b.imp.r ?? -1) - (a.imp.r ?? -1));
+  const duo = state.squad.filter(f => f.matches_played >= 10);
+  const bestDuo = [...duo].sort((a, b) => b.wins / b.matches_played - a.wins / a.matches_played)[0];
+  const worstDuo = [...duo].sort((a, b) => a.wins / a.matches_played - b.wins / b.matches_played)[0];
+  const most = state.squad[0];
+  const nm = id => esc(state.names[id] || "Player " + id);
+  const duoCard = (t, f, cls) => f ? `<div class="card"><div class="ch"><b>${t}</b></div><div class="duo"><div class="dn">${nm(f.mate_id)}</div>
+      <div class="dv ${cls}">${Math.round(100 * f.wins / f.matches_played)}%</div><div class="muted">${f.wins}W ${f.matches_played - f.wins}L together</div></div></div>` : "";
+  // nights you played with friends
+  const nights = {};
+  for (const h of state.history.slice(0, 200)) {
+    const with_ = state.squad.filter(f => f.set.has(h.match_id)).map(f => f.mate_id);
+    if (!with_.length) continue;
+    const d = new Date(h.start_time * 1000 - 5 * 3600 * 1000).toDateString();   // a night runs past midnight
+    const n = nights[d] ||= {d, t: h.start_time, games: 0, w: 0, who: new Set()};
+    n.games++; if (won(h)) n.w++; with_.forEach(id => n.who.add(id));
+  }
+  const nightRows = Object.values(nights).sort((a, b) => b.t - a.t).slice(0, 8).map(n => `<tr><td>${dateStr(n.t)}</td><td>${n.games}</td><td><span class="w">${n.w}W</span> <span class="l">${n.games - n.w}L</span></td><td style="text-align:left;white-space:normal">${[...n.who].map(nm).join(", ")}</td></tr>`).join("");
+  const self = location.origin + location.pathname;
+  root.innerHTML = `<div style="margin-top:20px"></div><div class="squadtop">${duoCard("Best duo", bestDuo, "w")}${duoCard("Toughest duo", worstDuo, "l")}${most ? `<div class="card"><div class="ch"><b>Most games together</b></div><div class="duo"><div class="dn">${nm(most.mate_id)}</div><div class="dv">${most.matches_played}</div><div class="muted">matches</div></div></div>` : ""}</div>`
+    + titled("Squad Leaderboard", `<div class="tablewrap"><table class="squadt"><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Player</th><th>Ledger Rating</th><th>Games together</th><th>Win rate together</th><th>Rank</th><th></th></tr></thead><tbody>
+      ${board.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td>${i + 1}</td><td style="text-align:left"><b>${p.me ? nm(p.mate_id) + " (you)" : nm(p.mate_id)}</b></td>
+        <td>${p.imp.r != null ? `<b>${Math.round(p.imp.r)}</b> <span class="muted">(${p.imp.n})</span>` : '<span class="muted">–</span>'}</td>
+        <td>${p.me ? "–" : p.matches_played}</td><td>${p.me ? `${Math.round(p.wr)}% <span class="muted">overall</span>` : `<span class="chip ${p.wr > 50 ? "w" : p.wr < 50 ? "l" : "n"}">${Math.round(p.wr)}%</span>`}</td>
+        <td>${p.rank != null ? esc(rankName(p.rank)) : '<span class="muted">Unranked</span>'}</td>
+        <td>${p.me ? "" : `<a href="${self}?id=${p.mate_id}" target="_blank" rel="noopener" style="color:var(--brass)">Open ledger ↗</a>`}</td></tr>`).join("")}
+      </tbody></table></div><div class="help">Ledger Rating here is each player's average Team Impact in your analysed matches where they were on your team (count in brackets). Friends are anyone you've played 5+ matches with.</div>`)
+    + (nightRows ? titled("Squad Nights", `<div class="tablewrap"><table><thead><tr><th style="text-align:left">Night</th><th>Games</th><th>Result</th><th style="text-align:left">Played with</th></tr></thead><tbody>${nightRows}</tbody></table></div>`) : "");
+}
+
+/* ================= v4: hero page ================= */
+function openHero(id) { state.heroView = +id; show("hero"); }
+function renderHero() {
+  const id = state.heroView, hh = hero(id), root = $("#v-hero");
+  const H = state.history.filter(h => h.hero_id === id);
+  const A = analysed().filter(a => a.me.heroId === id);
+  const w = H.filter(won).length;
+  const kda = avg(H.map(h => (h.player_kills + h.player_assists) / Math.max(1, h.player_deaths)));
+  const roles = {}; for (const a of A) roles[a.me.role] = (roles[a.me.role] || 0) + 1;
+  const items = {}; for (const a of A) for (const it of a.me.items || []) if (state.items[it]) items[it] = (items[it] || 0) + 1;
+  const topItems = Object.entries(items).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  // average standing across your analysed games on this hero
+  const per = {}; for (const a of A) for (const c of compare(a.m, a.me) || []) (per[c.key] ||= {...c, ps: [], vs: []}).ps.push(c.pct), per[c.key].vs.push(c.v);
+  const cmp = Object.values(per).map(c => ({...c, pct: avg(c.ps), v: avg(c.vs)}));
+  root.innerHTML = `<div style="margin-top:20px"></div><div class="heroHead">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : ""}
+      <div><h2>${esc(hh.name)}</h2><div class="tiles" style="margin-top:10px">
+        <div class="tile"><div class="tl">Matches</div><div class="tv">${H.length}</div></div>
+        <div class="tile"><div class="tl">Win rate</div><div class="tv ${w * 2 >= H.length ? "w" : "l"}">${H.length ? Math.round(100 * w / H.length) : 0}%</div></div>
+        <div class="tile"><div class="tl">KDA</div><div class="tv">${kda ? kda.toFixed(2) : "–"}</div></div>
+        <div class="tile"><div class="tl">Avg impact</div><div class="tv">${A.length ? Math.round(avg(A.map(a => a.me.impact))) : "–"}</div><div class="ts">${Object.entries(roles).map(([r, n]) => `${n} ${r}`).join(" · ")}</div></div>
+      </div></div></div>`
+    + (cmp.length ? titled(`Vs. ${esc(hh.name)} players at ${esc(state.bench.label)}`, compareBars(cmp) + `<div class="help">Your average over ${A.length} analysed ${esc(hh.name)} match${A.length === 1 ? "" : "es"}, placed among single matches of other ${esc(hh.name)} players in that rank range.</div>`) : "")
+    + (topItems.length ? titled("Your usual build", `<div class="buildrow">${topItems.map(([it, n]) => `<div class="bitem"><img class="${esc(state.items[it].slot)}" src="${esc(state.items[it].img)}" alt=""><span>${esc(state.items[it].name)}</span><span class="muted">${Math.round(100 * n / A.length)}%</span></div>`).join("")}</div>`) : "")
+    + `<div class="histhead" style="margin-top:20px"><h3>${esc(hh.name)} matches</h3></div>` + cardsHtml(H.slice(0, 30));
+  wireCards(root); ensureNames(H.slice(0, 30));
+}
+
+/* ================= v4: match timeline ================= */
+function timelineSVG(tl) {
+  if (!tl || tl.t.length < 3) return "";
+  const W = Math.max(600, Math.round(($("#v-match").clientWidth || 1000) - 80)), H = 220, L = 52, R = 12, T = 14, B = 26;
+  const lead = tl.t.map((_, i) => tl.nw[0][i] - tl.nw[1][i]);
+  const maxAbs = Math.max(1000, ...lead.map(Math.abs));
+  const x = i => L + i * (W - L - R) / (tl.t.length - 1), y = v => T + (H - T - B) / 2 - v * (H - T - B) / 2 / maxAbs;
+  const path = lead.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("");
+  const area = path + `L${x(tl.t.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  let ax = "";
+  for (const v of [maxAbs, maxAbs / 2, 0, -maxAbs / 2, -maxAbs]) ax += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v === 0 ? "even" : fmt(Math.abs(v))}</text>`;
+  const step = Math.max(1, Math.ceil(tl.t.length / 8));
+  tl.t.forEach((t, i) => { if (i % step === 0) ax += `<text class="axis" x="${x(i)}" y="${H - 6}" text-anchor="middle">${Math.round(t / 60)}m</text>`; });
+  return `<div class="chartlegend"><span><i class="sw" style="background:var(--king)"></i>${TEAM_NAMES[0]} ahead</span><span><i class="sw" style="background:var(--mother)"></i>${TEAM_NAMES[1]} ahead</span></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}"><defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${y(0)}"/></clipPath><clipPath id="dn"><rect x="0" y="${y(0)}" width="${W}" height="${H}"/></clipPath></defs>
+    ${ax}<path d="${area}" fill="rgba(212,160,60,.35)" clip-path="url(#up)"/><path d="${area}" fill="rgba(111,167,181,.35)" clip-path="url(#dn)"/>
+    <path d="${path}" fill="none" stroke="var(--parch)" stroke-width="2"/></svg>`;
+}
+
+/* ================= v4: share as image ================= */
+function loadImg(src) {
+  return new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+function canvasBase(ctx, W, H) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1d2c26"); g.addColorStop(1, "#0d1413");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#c8a45c"; ctx.lineWidth = 3; ctx.strokeRect(14, 14, W - 28, H - 28);
+  ctx.strokeStyle = "rgba(200,164,92,.35)"; ctx.lineWidth = 1; ctx.strokeRect(24, 24, W - 48, H - 48);
+  // sigil
+  ctx.save(); ctx.translate(W - 90, 80); ctx.strokeStyle = "#e9cd8b"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(34, 0); ctx.lineTo(0, 34); ctx.lineTo(-34, 0); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.stroke(); ctx.fillStyle = "#e9cd8b"; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, 7); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#c8a45c"; ctx.font = "700 20px Cinzel, serif"; ctx.textAlign = "right"; ctx.fillText("THE LEDGER", W - 140, 88); ctx.textAlign = "left";
+}
+function statBlock(ctx, x, y, label, val, color = "#e8dcc0") {
+  ctx.fillStyle = "#bdb49c"; ctx.font = "600 16px 'Barlow Condensed', sans-serif"; ctx.fillText(label.toUpperCase(), x, y);
+  ctx.fillStyle = color; ctx.font = "700 46px 'Barlow Condensed', sans-serif"; ctx.fillText(val, x, y + 48);
+}
+async function shareMatch() {
+  const m = state.current, me = mine(m); if (!me) return;
+  await document.fonts.ready;
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+  canvasBase(ctx, W, H);
+  const img = await loadImg(hero(me.heroId).card);
+  if (img) { ctx.save(); ctx.beginPath(); ctx.rect(50, 50, 300, 400); ctx.clip(); const s = Math.max(300 / img.width, 400 / img.height); ctx.drawImage(img, 50, 50, img.width * s, img.height * s); ctx.restore(); }
+  const w = me.team === m.info.winning_team;
+  ctx.fillStyle = w ? "#6fb38a" : "#b5473a"; ctx.fillRect(50, 420, 300, 30);
+  ctx.fillStyle = w ? "#0d1413" : "#fff"; ctx.font = "700 18px 'Barlow Condensed'"; ctx.textAlign = "center"; ctx.fillText(w ? "VICTORY" : "DEFEAT", 200, 441); ctx.textAlign = "left";
+  ctx.fillStyle = "#e8dcc0"; ctx.font = "900 54px Cinzel, serif"; ctx.fillText(hero(me.heroId).name.toUpperCase(), 390, 110);
+  ctx.fillStyle = "#bdb49c"; ctx.font = "500 22px 'Barlow Condensed'"; ctx.fillText(`${state.names[me.account] || ""} · ${fmtTime(m.info.duration_s)} · ${dateStr(m.info.start_time)}`, 390, 145);
+  ctx.font = "700 64px 'Barlow Condensed'"; let x = 390;
+  for (const [t, c] of [[me.kills, "#6fb38a"], ["/", "#bdb49c"], [me.deaths, "#b5473a"], ["/", "#bdb49c"], [me.assists, "#6fa7b5"]]) { ctx.fillStyle = c; ctx.fillText(String(t), x, 225); x += ctx.measureText(String(t)).width + 8; }
+  statBlock(ctx, 390, 280, "Team impact", String(Math.round(me.impact)), "#e9cd8b");
+  statBlock(ctx, 580, 280, "Role", me.role);
+  const pr = predicted(m); if (pr) statBlock(ctx, 790, 280, "Played like", rankName(pr.pred, true), "#e9cd8b");
+  statBlock(ctx, 390, 380, "Hero dmg", fmt(me.dmg)); statBlock(ctx, 580, 380, "Healing", fmt(me.support)); statBlock(ctx, 790, 380, "Soaked", fmt(me.tank)); statBlock(ctx, 980, 380, "Objective", fmt(me.obj));
+  const c = compare(m, me);
+  if (c) { const best = [...c].sort((a, b) => b.pct - a.pct)[0]; if (best.pct >= 60) { ctx.fillStyle = "#e9cd8b"; ctx.font = "600 26px 'Barlow Condensed'"; ctx.fillText(`★ ${best.label}: top ${topPct(best.pct)}% of ${hero(me.heroId).name} players at ${state.bench.label}`, 50, 515); } }
+  const won_ = AWARDS.filter(a => [...m.rows].sort((x, y) => (y[a.key] || 0) - (x[a.key] || 0))[0]?.account === me.account).map(a => a.name);
+  if (won_.length) { ctx.fillStyle = "#bdb49c"; ctx.font = "500 22px 'Barlow Condensed'"; ctx.fillText("Awards: " + won_.join(" · "), 50, 560); }
+  ctx.fillStyle = "#8a6d34"; ctx.font = "500 16px 'Barlow Condensed'"; ctx.fillText("gutter-runer.github.io/the-ledger", 50, 595);
+  shareModal(cv, `ledger-${m.info.match_id}.png`);
+}
+async function shareProfile() {
+  await document.fonts.ready;
+  const A = analysed(), H = state.history, W = 1200, Hh = 630;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const ctx = cv.getContext("2d"); canvasBase(ctx, W, Hh);
+  const av = await loadImg(state.profile?.avatarfull);
+  if (av) ctx.drawImage(av, 50, 50, 150, 150);
+  ctx.fillStyle = "#e8dcc0"; ctx.font = "900 54px Cinzel, serif"; ctx.fillText((state.profile?.personaname || state.names[state.accountId] || "").toUpperCase().slice(0, 22), 230, 120);
+  const s = streak(); ctx.fillStyle = "#bdb49c"; ctx.font = "500 24px 'Barlow Condensed'"; ctx.fillText(`${H.length} matches${s ? ` · ${s.n}${s.w ? "W" : "L"} streak` : ""}`, 230, 160);
+  const rating = avg(A.slice(0, RATING_WINDOW).map(a => a.me.impact));
+  if (rating != null) { statBlock(ctx, 50, 270, "Ledger rating", String(Math.round(rating)), "#e9cd8b"); ctx.fillStyle = "#e9cd8b"; ctx.font = "700 24px Cinzel, serif"; ctx.fillText(tierOf(rating)[1].toUpperCase(), 50, 360); }
+  const w = H.filter(won).length; statBlock(ctx, 300, 270, "Win rate", H.length ? Math.round(100 * w / H.length) + "%" : "–", "#6fb38a");
+  const P = predictedOverall(A); statBlock(ctx, 520, 270, "Estimated rank", P ? rankName(P.pred, true) : "–", "#e9cd8b");
+  const rk = state.rank?.rank ? rankName(badgeIdx(state.rank.rank, state.rank.subrank)) : "Unranked"; statBlock(ctx, 880, 270, "Actual rank", rk);
+  const by = {}; for (const h of H) { const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0}; b.n++; if (won(h)) b.w++; }
+  const top = Object.values(by).sort((a, b) => b.n - a.n).slice(0, 4);
+  ctx.fillStyle = "#c8a45c"; ctx.font = "700 18px Cinzel, serif"; ctx.fillText("TOP HEROES", 50, 420);
+  for (let i = 0; i < top.length; i++) {
+    const im = await loadImg(hero(top[i].id).img), X = 50 + i * 270;
+    if (im) ctx.drawImage(im, X, 440, 64, 64);
+    ctx.fillStyle = "#e8dcc0"; ctx.font = "700 24px 'Barlow Condensed'"; ctx.fillText(hero(top[i].id).name, X + 76, 465);
+    ctx.fillStyle = "#bdb49c"; ctx.font = "500 20px 'Barlow Condensed'"; ctx.fillText(`${top[i].n} games · ${Math.round(100 * top[i].w / top[i].n)}% wins`, X + 76, 495);
+  }
+  ctx.fillStyle = "#8a6d34"; ctx.font = "500 16px 'Barlow Condensed'"; ctx.fillText("gutter-runer.github.io/the-ledger", 50, 595);
+  shareModal(cv, `ledger-profile.png`);
+}
+function shareModal(cv, filename) {
+  let url; try { url = cv.toDataURL("image/png"); } catch { setStatus("Couldn't build the image in this browser.", "err"); return; }
+  const d = document.createElement("div"); d.className = "modal";
+  d.innerHTML = `<div class="mbox"><img src="${url}" alt=""><div class="mrow"><button id="mcopy">Copy image</button><a id="mdl" download="${esc(filename)}" href="${url}"><button>Download</button></a><button id="mclose">Close</button></div><div class="help" id="mnote">Paste it straight into Discord after copying.</div></div>`;
+  document.body.appendChild(d);
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  $("#mclose").onclick = () => d.remove();
+  $("#mcopy").onclick = () => cv.toBlob(async b => {
+    try { await navigator.clipboard.write([new ClipboardItem({"image/png": b})]); $("#mnote").textContent = "Copied! Paste it into Discord."; }
+    catch { $("#mnote").textContent = "Your browser blocked copying. Use Download instead."; }
+  });
+}
 
 /* ================= flow ================= */
 async function showMatch(matchId, userPicked = false) {
@@ -1115,7 +1469,7 @@ async function showMatch(matchId, userPicked = false) {
     await Promise.all([loadNames(state.current.rows.map(r => r.account)), fetchRanks(state.current.rows.map(r => r.account))]);
     show("match");
     setStatus(state.accountId ? `Showing match ${matchId}. Watching for your next match…` : `Showing match ${matchId}.`, state.accountId ? "live" : "");
-    if (!userPicked) flashTitle();
+    if (!userPicked) { flashTitle(); announce(state.current); }
   } catch (e) {
     if (e.status === 404 || e.status === 429 || e.status >= 500) {
       setStatus(`Match ${matchId} finished — waiting for Valve to publish its stats (usually a few minutes). Retrying automatically…`, "wait");
@@ -1127,7 +1481,7 @@ async function showMatch(matchId, userPicked = false) {
 async function backfill() {
   if (state.backfilling) return;
   state.backfilling = true;
-  const todo = state.history.slice(0, BACKFILL).filter(h => !getCached(h.match_id));
+  const todo = state.history.slice(0, depth()).filter(h => !getCached(h.match_id));
   const bar = $("#loadbar"), fill = bar.firstElementChild;
   let done = 0;
   if (todo.length) bar.style.display = "";
@@ -1183,13 +1537,15 @@ async function startTracking() {
   const id = parseSteamId($("#sid").value);
   if (!id) { setStatus("That doesn't look like a Steam friend code or SteamID. Friend codes are just numbers, e.g. 123456789.", "err"); return; }
   clearTimeout(state.pollTimer);
-  Object.assign(state, {accountId: id, lastSeen: undefined, history: [], profile: null, rank: null, current: null, syncedAt: null, filter: {mode: "all", hero: 0}});
-  localStorage.setItem("ledger.account", String(id));
+  Object.assign(state, {accountId: id, lastSeen: undefined, history: [], profile: null, rank: null, current: null, syncedAt: null, filter: {mode: "all", hero: 0}, squad: null, bench: null, ranksLoaded: false});
+  if (!state.viewingOther) localStorage.setItem("ledger.account", String(id));
+  state.viewingOther = false;
   $("#sid").value = String(id);
   setStatus("Looking up your matches…", "wait");
   show("overview");
   await Promise.all([loadNames([id]), loadRank()]);
   renderProfileQuiet();
+  loadBench();
   poll();
 }
 
@@ -1212,10 +1568,13 @@ $("#reload").onclick = () => location.reload();
 for (const b of document.querySelectorAll("#nav button")) b.onclick = () => show(b.dataset.v);
 
 (async function init() {
-  for (const k of Object.keys(localStorage)) if (k.startsWith("ledger.m.")) localStorage.removeItem(k);   // pre-v3 cache
+  for (const k of Object.keys(localStorage)) if (/^ledger\.m3?\./.test(k)) localStorage.removeItem(k);   // older caches
   await Promise.all([loadHeroes(), loadItems()]);
+  paintAlerts(); $("#alerts").onclick = toggleAlerts;
+  const other = new URLSearchParams(location.search).get("id");   // a friend's ledger opened from the Squad page
   const saved = localStorage.getItem("ledger.account");
-  if (saved) { $("#sid").value = saved; startTracking(); }
+  if (other && parseSteamId(other)) { $("#sid").value = other; state.viewingOther = true; startTracking(); }
+  else if (saved) { $("#sid").value = saved; startTracking(); }
   checkForUpdate(); setInterval(checkForUpdate, 30 * 60_000);
 })();
 </script>
