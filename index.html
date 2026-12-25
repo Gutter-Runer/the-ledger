@@ -30,7 +30,13 @@
   --glow: 0 0 18px rgba(200,164,92,.25);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ink);color:var(--parch)}
+html,body{margin:0;background:var(--ink);color:var(--parch);color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:var(--brass-lo) var(--ink2)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--ink2)}
+*::-webkit-scrollbar-thumb{background:var(--brass-lo);border:2px solid var(--ink2)}
+*::-webkit-scrollbar-thumb:hover{background:var(--brass)}
+*::-webkit-scrollbar-corner{background:var(--ink2)}
 body{
   font-family:"Barlow Condensed",system-ui,sans-serif;font-size:17px;letter-spacing:.02em;
   min-height:100vh;
@@ -107,7 +113,11 @@ button:hover{background:linear-gradient(#3a4d40,#223129);color:#fff}
 .award.mine::after{content:"YOU";position:absolute;top:6px;right:18px;font-size:10px;letter-spacing:.25em;color:var(--ink);background:var(--brass-hi);padding:1px 6px}
 
 /* ---------- table ---------- */
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--brass-lo) var(--ink2)}
+.tablewrap::-webkit-scrollbar{height:10px}
+.tablewrap::-webkit-scrollbar-track{background:var(--ink2);border-top:1px solid var(--line)}
+.tablewrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--brass-lo),var(--brass));border:2px solid var(--ink2)}
+.tablewrap::-webkit-scrollbar-thumb:hover{background:var(--brass-hi)}
 table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}
 thead th{position:sticky;top:0;background:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);
   padding:8px 6px;border-bottom:1px solid var(--brass-lo);cursor:pointer;user-select:none;text-align:right}
