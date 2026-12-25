@@ -470,7 +470,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.1";
+const APP_VERSION = "4.0.2";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -1079,6 +1079,7 @@ const COLS = [
   {key: "role", label: "Role", group: "", fmt: r => `<span class="pill ${r.role}">${r.role}</span>`, sortVal: r => r.role},
   {key: "kda", label: "K / D / A", group: "Combat", g: true, sortVal: r => r.kills + r.assists - r.deaths, fmt: r => `${r.kills} / <span class="muted">${r.deaths}</span> / ${r.assists}`},
   {key: "dmg", label: "Hero Dmg", group: "Combat"},
+  {key: "denies", label: "Denies", group: "Combat"},
   {key: "heal", label: "Team Healing", group: "Support", g: true},
   {key: "barrier", label: "Shields Given", group: "Support"},
   {key: "cc", label: "CC (sec)", group: "Support", fmt: r => r.cc ? r.cc.toFixed(1) : "–"},
@@ -1152,7 +1153,7 @@ function renderMatch() {
     <div class="legend">
       <div><b>Team Impact</b>: share of your team's damage, healing & shields, damage soaked, objective damage, crowd control and kill participation, averaged. 100 = an even share.</div>
       <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing/shields), <i>frontline</i> (soaked more than their share) or <i>carry</i>. Soaking counts for less the more often you died.</div>
-      <div><b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
+      <div><b>Denies</b>: enemy soul orbs you denied in lane. <b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
       <div><b>Shields Given</b>: barriers on teammates. <b>Dmg Mitigated</b>: damage prevented by resist and defensive items. ✦ = best in the match.</div>
     </div>`);
   for (const th of document.querySelectorAll("#v-match thead tr:not(.groups) th")) th.onclick = () => {
