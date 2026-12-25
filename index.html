@@ -30,7 +30,13 @@
   --glow: 0 0 18px rgba(200,164,92,.25);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ink);color:var(--parch)}
+html,body{margin:0;background:var(--ink);color:var(--parch);color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:var(--brass-lo) var(--ink2)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--ink2)}
+*::-webkit-scrollbar-thumb{background:var(--brass-lo);border:2px solid var(--ink2)}
+*::-webkit-scrollbar-thumb:hover{background:var(--brass)}
+*::-webkit-scrollbar-corner{background:var(--ink2)}
 body{
   font-family:"Barlow Condensed",system-ui,sans-serif;font-size:17px;letter-spacing:.02em;
   min-height:100vh;
@@ -107,7 +113,11 @@ button:hover{background:linear-gradient(#3a4d40,#223129);color:#fff}
 .award.mine::after{content:"YOU";position:absolute;top:6px;right:18px;font-size:10px;letter-spacing:.25em;color:var(--ink);background:var(--brass-hi);padding:1px 6px}
 
 /* ---------- table ---------- */
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--brass-lo) var(--ink2)}
+.tablewrap::-webkit-scrollbar{height:10px}
+.tablewrap::-webkit-scrollbar-track{background:var(--ink2);border-top:1px solid var(--line)}
+.tablewrap::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--brass-lo),var(--brass));border:2px solid var(--ink2)}
+.tablewrap::-webkit-scrollbar-thumb:hover{background:var(--brass-hi)}
 table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}
 thead th{position:sticky;top:0;background:var(--ink2);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);
   padding:8px 6px;border-bottom:1px solid var(--brass-lo);cursor:pointer;user-select:none;text-align:right}
@@ -470,7 +480,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.1";
+const APP_VERSION = "4.0.2";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -1079,6 +1089,7 @@ const COLS = [
   {key: "role", label: "Role", group: "", fmt: r => `<span class="pill ${r.role}">${r.role}</span>`, sortVal: r => r.role},
   {key: "kda", label: "K / D / A", group: "Combat", g: true, sortVal: r => r.kills + r.assists - r.deaths, fmt: r => `${r.kills} / <span class="muted">${r.deaths}</span> / ${r.assists}`},
   {key: "dmg", label: "Hero Dmg", group: "Combat"},
+  {key: "denies", label: "Denies", group: "Combat"},
   {key: "heal", label: "Team Healing", group: "Support", g: true},
   {key: "barrier", label: "Shields Given", group: "Support"},
   {key: "cc", label: "CC (sec)", group: "Support", fmt: r => r.cc ? r.cc.toFixed(1) : "–"},
@@ -1152,7 +1163,7 @@ function renderMatch() {
     <div class="legend">
       <div><b>Team Impact</b>: share of your team's damage, healing & shields, damage soaked, objective damage, crowd control and kill participation, averaged. 100 = an even share.</div>
       <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing/shields), <i>frontline</i> (soaked more than their share) or <i>carry</i>. Soaking counts for less the more often you died.</div>
-      <div><b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
+      <div><b>Denies</b>: enemy soul orbs you denied in lane. <b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
       <div><b>Shields Given</b>: barriers on teammates. <b>Dmg Mitigated</b>: damage prevented by resist and defensive items. ✦ = best in the match.</div>
     </div>`);
   for (const th of document.querySelectorAll("#v-match thead tr:not(.groups) th")) th.onclick = () => {
