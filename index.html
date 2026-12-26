@@ -132,6 +132,18 @@ td:first-child,td:nth-child(2){text-align:left}
 tbody tr:hover{background:rgba(200,164,92,.05)}
 tr.me{background:linear-gradient(90deg,rgba(233,205,139,.16),rgba(233,205,139,.03))!important}
 tr.me td:first-child{box-shadow:inset 3px 0 0 var(--brass-hi)}
+/* Pin Hero / Player so each Full Ledger row stays identifiable while the table scrolls sideways */
+table.fullledger{border-collapse:separate;border-spacing:0}
+table.fullledger thead th{z-index:1}
+table.fullledger thead tr.groups th.pin,table.fullledger thead tr:not(.groups) th:first-child,table.fullledger tbody td:first-child{
+  position:sticky;left:0}
+table.fullledger thead tr.groups th.pin{z-index:4;background:var(--panel2);box-shadow:-2px 0 0 var(--panel2)}
+table.fullledger thead tr:not(.groups) th:first-child{z-index:3;left:0;box-shadow:-2px 0 0 var(--ink2)}
+table.fullledger tbody td:first-child{z-index:2;background:var(--panel);box-shadow:-2px 0 0 var(--panel),8px 0 10px -8px rgba(0,0,0,.65)}
+table.fullledger tbody tr:hover td:first-child{background:linear-gradient(rgba(200,164,92,.05),rgba(200,164,92,.05)),var(--panel);box-shadow:-2px 0 0 #1a2622,8px 0 10px -8px rgba(0,0,0,.65)}
+table.fullledger tbody tr.me td:first-child{
+  background:linear-gradient(90deg,rgba(233,205,139,.16),rgba(233,205,139,.03)),var(--panel);
+  box-shadow:inset 3px 0 0 var(--brass-hi),-2px 0 0 #2c3428,8px 0 10px -8px rgba(0,0,0,.65)}
 .hero{display:flex;align-items:center;gap:9px}
 .hero img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#000;border:1px solid var(--line)}
 .hero .hn{font-weight:600}
@@ -480,7 +492,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.3";
+const APP_VERSION = "4.0.4";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -1142,7 +1154,13 @@ function renderMatch() {
   const sorted = [...rows].sort((a, b) => { const A = val(a), B = val(b); return (A > B ? 1 : A < B ? -1 : 0) * state.sort.dir; });
 
   let groups = "", prev = null, span = 0;
-  const flush = () => { if (prev !== null) groups += `<th colspan="${span}" class="${prev ? "g" : ""}">${prev}</th>`; };
+  const flush = () => {
+    if (prev === null) return;
+    if (!groups) {
+      groups += `<th class="pin"></th>`;
+      if (span > 1) groups += `<th colspan="${span - 1}" class="${prev ? "g" : ""}">${prev}</th>`;
+    } else groups += `<th colspan="${span}" class="${prev ? "g" : ""}">${prev}</th>`;
+  };
   for (const c of COLS) { if (c.group !== prev) { flush(); prev = c.group; span = 1; } else span++; }
   flush();
   const head = COLS.map(c => `<th data-k="${c.key}" class="${c.key === state.sort.key ? "sorted" + (state.sort.dir > 0 ? " asc" : "") : ""}">${c.label}</th>`).join("");
@@ -1161,7 +1179,7 @@ function renderMatch() {
   const tlHtml = state.current.tl ? timelineSVG(state.current.tl) : "";
   $("#v-match").innerHTML = (me ? `<div class="sharebar"><button id="shareMatch">⤴ Share as image</button></div>` : "") + banner + cmpHtml + titled("Unsung Heroes", `<div class="awards">${awards}</div>`)
     + (tlHtml ? titled("Soul Lead Over Time", tlHtml) : "") + titled("The Full Ledger", `
-    <div class="tablewrap"><table><thead><tr class="groups">${groups}</tr><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <div class="tablewrap"><table class="fullledger"><thead><tr class="groups">${groups}</tr><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
     <div class="legend">
       <div><b>Team Impact</b>: share of your team's damage, healing & absorption, damage soaked, objective damage, crowd control and kill participation, averaged. 100 = an even share.</div>
       <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing & absorption), <i>frontline</i> (soaked more than their share) or <i>carry</i>. Soaking counts for less the more often you died.</div>
