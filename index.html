@@ -492,7 +492,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.4";
+const APP_VERSION = "4.0.5";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -1126,6 +1126,8 @@ const playerName = r => state.names[r.account] || ("Player " + r.account);
 
 function renderMatch() {
   if (!state.current) { $("#v-match").innerHTML = titled("Match Ledger", `<div class="empty">Pick a match from your history, or wait for your next one to finish.</div>`); return; }
+  // Backfill, rank lookups and comparison data rebuild this view; keep the Full Ledger's sideways scroll.
+  const ledgerScroll = $("#v-match .tablewrap")?.scrollLeft || 0;
   const {info, rows} = state.current;
   const me = mine(state.current);
   const win = info.winning_team ?? 0;
@@ -1186,6 +1188,8 @@ function renderMatch() {
       <div><b>Denies</b>: enemy soul orbs you denied in lane. <b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
       <div><b>Shields Given</b>: barriers on teammates. <b>Absorption</b>: damage absorbed by barriers provided. Support credit uses healing plus Absorption. <b>Dmg Mitigated</b>: damage prevented by resist and defensive items. ✦ = best in the match.</div>
     </div>`);
+  const ledgerWrap = $("#v-match .tablewrap");
+  if (ledgerWrap && ledgerScroll) ledgerWrap.scrollLeft = ledgerScroll;
   for (const th of document.querySelectorAll("#v-match thead tr:not(.groups) th")) th.onclick = () => {
     const k = th.dataset.k;
     state.sort = {key: k, dir: state.sort.key === k ? -state.sort.dir : (["hero", "name", "role"].includes(k) ? 1 : -1)};
