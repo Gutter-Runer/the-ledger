@@ -27,6 +27,8 @@
   --mother:#6fa7b5;       /* Archmother: pale teal-blue */
   --blood:#b5473a;
   --jade:#6fb38a;
+  --copper:#e07f5c;
+  --amethyst:#b99be0;
   --glow: 0 0 18px rgba(200,164,92,.25);
 }
 *{box-sizing:border-box}
@@ -160,6 +162,8 @@ table.fullledger tbody tr.me td:first-child{
 
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 26px;font-size:15px;color:var(--parch-dim);margin-top:14px}
 .legend b{color:var(--parch);font-weight:600}
+.legend .wide{grid-column:1/-1}
+.rolekey{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 26px}
 
 .history{display:flex;gap:8px;flex-wrap:wrap}
 .hchip{cursor:pointer;padding:6px 12px;border:1px solid var(--line);background:var(--ink2);font-size:15px;display:flex;gap:8px;align-items:center}
@@ -200,8 +204,8 @@ nav.tabs button.on{color:var(--brass-hi);border-bottom-color:var(--brass-hi)}
 .seal .num b{font-family:Cinzel,serif;font-size:58px;color:var(--brass-hi);line-height:1;text-shadow:var(--glow)}
 .seal .num span{font-family:Cinzel,serif;letter-spacing:.25em;font-size:14px;color:var(--parch);margin-top:6px;text-transform:uppercase}
 .seal .num i{font-family:"Cormorant Garamond",serif;font-size:14px;color:var(--parch-dim);margin-top:2px}
-.roles{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.role{flex:1;min-width:140px;border:1px solid var(--line);padding:8px 12px;background:var(--ink2)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.role{border:1px solid var(--line);padding:8px 12px;background:var(--ink2)}
 .role .rn{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
 .role .rv{font-size:24px;font-weight:700}
 .role .rc{font-size:13px;color:var(--parch-dim)}
@@ -225,6 +229,9 @@ nav.tabs button.on{color:var(--brass-hi);border-bottom-color:var(--brass-hi)}
 .pill.support{border-color:var(--jade);color:var(--jade)}
 .pill.frontline{border-color:var(--mother);color:var(--mother)}
 .pill.carry{border-color:var(--king);color:var(--king)}
+.pill.pusher{border-color:var(--copper);color:var(--copper)}
+.pill.playmaker{border-color:var(--amethyst);color:var(--amethyst)}
+.pill.flex{border-color:var(--parch-dim);border-style:dashed}
 tr.click{cursor:pointer}
 .w{color:var(--jade)}.l{color:var(--blood)}
 .loadbar{height:3px;background:var(--ink2);margin-top:8px;overflow:hidden}
@@ -420,6 +427,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
   main{padding:14px}
 }
 @media (max-width:700px){
+  .roles{grid-template-columns:1fr 1fr}
   .phead{grid-template-columns:auto 1fr;padding:16px}.phead .streak{grid-column:1/-1}
   .phead h2{font-size:28px}.phead .av{width:72px;height:72px}
   .mc{grid-template-columns:72px 1fr;gap:10px}
@@ -493,7 +501,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.1.0";
+const APP_VERSION = "4.2.0";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -511,6 +519,16 @@ const TIERS = [
   [115, "Linchpin", "the team leans on you"],
   [130, "Kingmaker", "you decide who wins"],
 ];
+
+// Display order. assignRoles() decides who gets which.
+const ROLES = {
+  carry: "earned with at least an even share of the team's damage and souls, averaged together",
+  support: "gave 30% or more of the team's healing & absorption (45% in Street Brawl), and enough of it per minute",
+  frontline: "soaked clearly more than an even share, and more of it than they dealt. Soaking counts for less the more often you died",
+  pusher: "did half as much again as an even share of objective damage",
+  playmaker: "had well over an even share of the team's assists, and at least 10",
+  flex: "a bit of everything, with no one job standing out",
+};
 
 const $ = s => document.querySelector(s);
 const state = {
@@ -607,11 +625,33 @@ function crowdControlBySlot(info) {
   return out;
 }
 
+/** Label each player by what they did this match, not the hero they picked. Runs on cached matches too,
+ *  so it may only use fields analyse() stores, and a rule change needs no new cache key. */
+function assignRoles(m) {
+  const mins = Math.max(1, (m.info.duration_s || 1) / 60);
+  for (const t of [0, 1]) {
+    const team = m.rows.filter(r => r.team === t), sums = {};
+    for (const k of ["dmg", "souls", "support", "tankEff", "obj", "assists"]) sums[k] = team.reduce((x, r) => x + (r[k] || 0), 0);
+    for (const r of team) {
+      const x = k => sums[k] ? (r[k] || 0) / sums[k] * team.length : 0;     // 1 = an even share of the team's total
+      const earned = (x("dmg") + x("souls")) / 2 >= 1, healRate = r.support / mins;
+      // shares of a tiny team total mean little, so most labels also need a minimum amount
+      const push = x("obj") >= 1.5 && r.obj / mins >= 100 ? x("obj") / 1.5 : 0;
+      const assist = x("assists") >= 1.2 && r.assists >= 10 ? x("assists") / 1.2 : 0;
+      if (x("support") >= Math.max(0.3 * team.length, 1.8) && (healRate >= 250 || (healRate >= 100 && !(earned && x("dmg") >= 1.3)))) r.role = "support";
+      else if (x("tankEff") > 1.15 && x("tankEff") > x("dmg")) r.role = "frontline";
+      else if (earned) r.role = "carry";
+      else if (push || assist) r.role = push >= assist ? "pusher" : "playmaker";
+      else r.role = "flex";
+    }
+  }
+  return m;
+}
+
 /** Turn raw match metadata into compact rows (what we cache) with Team Impact and role per player. */
 function analyse(meta) {
   const info = meta.match_info || meta;
   const cc = crowdControlBySlot(info);
-  const mins = Math.max(1, (info.duration_s || 1) / 60);
   const rows = (info.players || []).map(p => {
     const s = last(p.stats);
     const heal = s.teammate_healing ?? s.player_healing ?? 0;
@@ -640,11 +680,6 @@ function analyse(meta) {
     for (const r of team) {
       const share = a => sums[a] ? (r[a] || 0) / sums[a] : 0;
       r.impact = Math.round(areas.reduce((x, a) => x + share(a), 0) / areas.length * team.length * 100);
-      // Role actually played this match, from what the player did rather than the hero picked.
-      const even = 1 / team.length;
-      if (share("support") >= Math.max(0.3, even * 1.8) && r.support / mins >= 250) r.role = "support";
-      else if (share("tankEff") > even * 1.15 && share("tankEff") > share("dmg")) r.role = "frontline";
-      else r.role = "carry";
     }
   }
   // team souls and hero damage over time, from each player's stat snapshots
@@ -655,7 +690,7 @@ function analyse(meta) {
   }
   const ts = [...tmap.keys()].sort((a, b) => a - b);
   const tl = {t: ts, nw: [ts.map(t => tmap.get(t).nw[0]), ts.map(t => tmap.get(t).nw[1])], dmg: [ts.map(t => tmap.get(t).dmg[0]), ts.map(t => tmap.get(t).dmg[1])]};
-  return {tl, info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time, avg_badge: [info.average_badge_team0 || 0, info.average_badge_team1 || 0]}, rows};
+  return assignRoles({tl, info: {match_id: info.match_id, duration_s: info.duration_s, winning_team: info.winning_team ?? 0, start_time: info.start_time, avg_badge: [info.average_badge_team0 || 0, info.average_badge_team1 || 0]}, rows});
 }
 
 /* ================= estimated rank ================= */
@@ -723,7 +758,7 @@ async function loadLobbyRanks() {
 
 /* ================= cache (in this browser) ================= */
 const cacheKey = id => "ledger.m5." + id;   // v5 splits barrier HP from absorption; older caches are dropped on start
-function getCached(id) { try { return JSON.parse(localStorage.getItem(cacheKey(id))); } catch { return null; } }
+function getCached(id) { try { const m = JSON.parse(localStorage.getItem(cacheKey(id))); return m && assignRoles(m); } catch { return null; } }
 function putCached(m) {
   try { localStorage.setItem(cacheKey(m.info.match_id), JSON.stringify(m)); }
   catch (e) { // storage full: drop the oldest cached matches
@@ -856,7 +891,7 @@ function ratingCard(A) {
   const rating = avg(A.slice(0, RATING_WINDOW).map(a => a.me.impact));
   if (rating == null) return `<div class="card"><div class="ch"><b>Ledger Rating</b></div><div class="muted">Reading your matches…</div></div>`;
   const t = tierOf(rating), pct = Math.max(0, Math.min(1, (rating - 50) / 100)), arc = 2 * Math.PI * 92;
-  const roles = ["carry", "support", "frontline"].map(role => { const xs = A.filter(a => a.me.role === role); return {role, n: xs.length, r: avg(xs.map(a => a.me.impact))}; });
+  const roles = Object.keys(ROLES).map(role => { const xs = A.filter(a => a.me.role === role); return {role, n: xs.length, r: avg(xs.map(a => a.me.impact))}; });
   return `<div class="card"><div class="ch"><b>Ledger Rating</b><span>last ${Math.min(RATING_WINDOW, A.length)} matches</span></div>
     <div class="mini-rating"><div class="seal">
       <svg viewBox="0 0 220 220"><polygon points="110,4 216,110 110,216 4,110" fill="none" stroke="#8a6d34" stroke-width="2"/>
@@ -1042,7 +1077,7 @@ function renderPerformance() {
     const t = tierOf(rating);
     const prev = avg(A.slice(5, 5 + RATING_WINDOW).map(a => a.me.impact));
     const recent5 = avg(A.slice(0, 5).map(a => a.me.impact));
-    const roleStats = ["carry", "support", "frontline"].map(role => {
+    const roleStats = Object.keys(ROLES).map(role => {
       const xs = A.filter(a => a.me.role === role);
       return {role, n: xs.length, r: avg(xs.map(a => a.me.impact))};
     });
@@ -1210,9 +1245,10 @@ function renderMatch() {
     <div class="tablewrap"><table class="fullledger"><thead><tr class="groups">${groups}</tr><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
     <div class="legend">
       <div><b>Team Impact</b>: share of your team's damage, healing & absorption, damage soaked, objective damage, crowd control and kill participation, averaged. 100 = an even share.</div>
-      <div><b>Role</b>: what the player actually did this match: <i>support</i> (big share of team healing & absorption), <i>frontline</i> (soaked more than their share) or <i>carry</i>. Soaking counts for less the more often you died.</div>
       <div><b>Denies</b>: enemy soul orbs you denied in lane. <b>Objective Dmg</b>: damage to guardians, walkers, shrines and the patron. <b>CC</b>: seconds of stun, slow, root, silence etc. on enemy heroes.</div>
       <div><b>Shields Given</b>: barriers on teammates. <b>Absorption</b>: damage absorbed by barriers provided. Support credit uses healing plus Absorption. <b>Dmg Mitigated</b>: damage prevented by resist and defensive items. ✦ = best in the match.</div>
+      <div class="wide"><b>Role</b>: what the player actually did this match, not the hero they picked. Checked in order: support, frontline, carry, then pusher or playmaker, then flex.
+        <ul class="rolekey">${Object.entries(ROLES).map(([r, d]) => `<li><span class="pill ${r}">${r}</span> ${d}.</li>`).join("")}</ul></div>
     </div>`);
   const ledgerWrap = $("#v-match .tablewrap");
   if (ledgerWrap && ledgerScroll) ledgerWrap.scrollLeft = ledgerScroll;
@@ -1415,7 +1451,7 @@ function renderHero() {
         <div class="tile"><div class="tl">Matches</div><div class="tv">${H.length}</div></div>
         <div class="tile"><div class="tl">Win rate</div><div class="tv ${w * 2 >= H.length ? "w" : "l"}">${H.length ? Math.round(100 * w / H.length) : 0}%</div></div>
         <div class="tile"><div class="tl">KDA</div><div class="tv">${kda ? kda.toFixed(2) : "–"}</div></div>
-        <div class="tile"><div class="tl">Avg impact</div><div class="tv">${A.length ? Math.round(avg(A.map(a => a.me.impact))) : "–"}</div><div class="ts">${Object.entries(roles).map(([r, n]) => `${n} ${r}`).join(" · ")}</div></div>
+        <div class="tile"><div class="tl">Avg impact</div><div class="tv">${A.length ? Math.round(avg(A.map(a => a.me.impact))) : "–"}</div><div class="ts">${Object.entries(roles).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n}&nbsp;${r}`).join(" · ")}</div></div>
         ${rankTile}
       </div></div></div>`
     + (cmp.length ? titled(`Vs. ${esc(hh.name)} players at ${esc(state.bench.label)}`, compareBars(cmp) + `<div class="help">Your average over ${A.length} analysed ${esc(hh.name)} match${A.length === 1 ? "" : "es"}, placed among single matches of other ${esc(hh.name)} players in that rank range.</div>`) : "")

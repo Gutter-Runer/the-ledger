@@ -12,9 +12,9 @@ Use this when shipping a user-facing app change, or when deciding whether a
 change needs a version bump. Ground truth: `index.html`, `version.json`,
 `HANDOFF.md`.
 
-Current live values on `main`: `APP_VERSION` and `version.json` are `4.0.1`.
-Analysed matches are cached as `ledger.m4.<match_id>`. The purge regex in
-`init()` is `/^ledger\.m3?\./`.
+Read the current version from `APP_VERSION` and `version.json` on `main`.
+Analysed matches are cached as `ledger.m5.<match_id>`. The purge regex in
+`init()` is `/^ledger\.m[34]?\./`.
 
 ## When to bump
 
@@ -49,13 +49,15 @@ pushing.
 add, remove, or rename fields on that cached shape:
 
 1. Bump the prefix in `cacheKey` (and the matching `startsWith` used when
-   storage is full). Next after `ledger.m4.` is `ledger.m5.`
+   storage is full). Next after `ledger.m5.` is `ledger.m6.`
 2. Update the purge regex in `init()` so it also deletes the previous
-   generation. Today `/^ledger\.m3?\./` only removes `ledger.m.*` and
-   `ledger.m3.*`. After a bump to `ledger.m5.`, it must also remove
-   `ledger.m4.*`.
+   generation. Today `/^ledger\.m[34]?\./` removes `ledger.m.*`,
+   `ledger.m3.*` and `ledger.m4.*`. After a bump to `ledger.m6.`, it must
+   also remove `ledger.m5.*`.
 
-Leave the cache key alone when `analyse()` output is unchanged.
+Leave the cache key alone when `analyse()` output is unchanged. Role label
+changes also leave it alone: `assignRoles()` relabels cached matches as
+`getCached()` reads them, as long as it only uses cached fields.
 
 ## After the bump
 
