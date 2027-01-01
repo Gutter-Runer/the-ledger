@@ -43,7 +43,7 @@ Open the page, then:
 5. Heroes, Performance, and Squad each render without a stuck error.
 6. Deep link `?id=96873429` loads that ledger without overwriting a
    different saved account if one was already stored.
-7. After a cache-key bump, confirm old `ledger.m4.*` (or previous
+7. After a cache-key bump, confirm old `ledger.m5.*` (or previous
    generation) keys are gone and new analysed matches use the new prefix.
 
 ## Known data gaps (not app bugs)

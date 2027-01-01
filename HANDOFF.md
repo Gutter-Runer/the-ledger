@@ -52,7 +52,7 @@ the-ledger/
 4. **Estimates must be labelled as estimates** ("≈ Sentinel 1", "estimate"). Never present the predicted rank as Valve's MMR.
 5. **Be gentle with the free API:** poll every 60 s (`POLL_MS`), 700 ms between backfill requests (`BACKFILL_GAP_MS`), sleep 10 s on HTTP 429, batch rank lookups 200 IDs at a time, cache everything per match in `localStorage`, and cache benchmarks for 24 h.
 6. **Release = bump two places together:** `APP_VERSION` in `index.html` **and** `version` in `version.json`, then push to `main`. Open pages check `version.json` every 30 min and show an "Update now" banner. If they don't match, the banner loops forever or never shows. Docs/rules-only changes do **not** bump the app version.
-7. **Cache-shape changes need a new cache key.** Analysed matches are stored as `ledger.m4.<match_id>`. If you change the shape of `analyse()` output, bump to `ledger.m5.` **and** update the purge regex in `init()` (currently `/^ledger\.m3?\./`, which only removes `ledger.m.*` and `ledger.m3.*`; it must also remove `ledger.m4.*`).
+7. **Cache-shape changes need a new cache key.** Analysed matches are stored as `ledger.m5.<match_id>`. If you change the shape of `analyse()` output, bump to `ledger.m6.` **and** update the purge regex in `init()` (currently `/^ledger\.m[34]?\./`; it must also remove `ledger.m5.*`).
 8. **Single file, no build step.** GitHub Pages serves the repo root as is. Keep it that way unless there's a strong reason.
 9. **Elliott does GitHub settings himself.** He created the repo and turned on Pages (Deploy from a branch → `main` → `/ (root)`).
 10. **Update checks only work when hosted.** `checkForUpdate()` is skipped unless `location.protocol` starts with `http`, so old zip/installer copies never auto-update. Point people at the URL.
@@ -82,7 +82,7 @@ Agent-facing copies of these rules live in `.cursor/rules/`.
 - **`analyse(meta)`** turns `/v1/matches/{id}/metadata` into compact cached rows per player: K/D/A, souls, hero damage, accuracy, `heal` (teammate_healing), `barrier` (absorption_provided), `support = heal + barrier`, `antiheal`, `cc` (seconds), `taken`, `mitig`, `tank = taken + mitig`, `obj` (boss_damage), denies, items (unsold, last 24), plus a team timeline of souls/damage from stat snapshots.
 - **Tank discount:** `tankEff = tank / sqrt(1 + deaths)` so feeding isn't rewarded.
 - **Team Impact:** for each of 6 areas `[dmg, support, tankEff, obj, cc, kp]` (kp = (kills + assists) / team kills), take the player's share of their team's total, average the 6 shares, then multiply by team size × 100. **100 = exactly a fair share.**
-- **Role played** (from behaviour, not hero): `support` if support share ≥ max(0.3, 1.8/teamSize) and support/min ≥ 250. Else `frontline` if tankEff share > 1.15/teamSize and > dmg share. Else `carry`.
+- **Role played** (from behaviour, not hero): `assignRoles()` picks the first that fits, where "even" is 1/teamSize. `support`: support share ≥ max(0.3, 1.8 × even) and support/min ≥ 250, or ≥ 100 unless they earned carry with ≥ 1.3 × even damage. `frontline`: tankEff share > 1.15 × even and > dmg share. `carry`: average of dmg and souls shares ≥ even. `pusher`: obj share ≥ 1.5 × even and obj/min ≥ 100. `playmaker`: assist share ≥ 1.2 × even and ≥ 10 assists (if both fit, the one further past its bar). Else `flex`. It also runs on cached matches as they are read, so rule changes relabel old matches without a cache bump.
 - **Ledger Rating** = average Team Impact of the last **20** analysed matches (`RATING_WINDOW`). Tiers: 0 Passenger, 85 Contributor, 100 Pillar, 115 Linchpin, 130 Kingmaker.
 - **Awards:** Lifeline (support), Iron Wall (tank), Wrecking Crew (obj), Puppeteer (cc), Wingman (assists), Spoilsport (antiheal).
 - **Estimated rank (`predicted`)**: lobby level = Valve's average badge if ranked. Otherwise the average current rank of other lobby players (`/v1/players/rank`) blended with a **pool** of all ranked players from your last 20 lobbies (`POOL_MIN = 5`, `POOL_WEIGHT = 3`). Then nudge by `(impact - 100) / 10` sub-ranks, capped at ±6 (one tier). Overall = **median** of the last 20 estimates (needs ≥ 3). Elliott's showed ≈ Sentinel 1 on 12-14, with usual lobby level around Acolyte 4–5.
@@ -90,7 +90,7 @@ Agent-facing copies of these rules live in `.cursor/rules/`.
 - **Squad:** `/v1/players/{id}/mate-stats`, mates with ≥ 5 shared matches, top 15.
 - **Polling/backfill:** `poll()` fetches match history every 60 s. On a new top match it jumps to that ledger, flashes the tab title, and (if alerts are on) sends a notification and chime. `backfill()` analyses the newest `depth()` matches (50, +50 per "Analyse 50 more", stored in `ledger.depth`).
 
-**localStorage keys:** `ledger.account` (saved friend code), `ledger.m4.<match_id>` (analysed match; oldest 50 dropped if storage is full), `ledger.bench.<lo>-<hi>`, `ledger.depth`, `ledger.alerts` ("1" = on).
+**localStorage keys:** `ledger.account` (saved friend code), `ledger.m5.<match_id>` (analysed match; oldest 50 dropped if storage is full), `ledger.bench.<lo>-<hi>`, `ledger.depth`, `ledger.alerts` ("1" = on).
 
 **Input parsing:** accepts a friend code (account ID, up to 10 digits), `[U:1:N]`, or SteamID64 (`7656…`, minus `76561197960265728`).
 
