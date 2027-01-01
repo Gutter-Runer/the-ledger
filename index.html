@@ -369,6 +369,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 
 /* hero table portraits */
 .htable img{width:34px;height:34px}
+.htable .estrank{display:block;font-size:12px;letter-spacing:.04em;margin-top:2px}
 
 /* v4 */
 .vsline{font-size:13px;color:var(--brass-hi);margin-top:5px}.vsline b{color:var(--jade)}
@@ -492,7 +493,7 @@ main .wrapin{max-width:1360px;margin:0 auto}
 <div class="tip" id="tip"></div>
 <script>
 "use strict";
-const APP_VERSION = "4.0.5";
+const APP_VERSION = "4.1.0";
 const API = "https://api.deadlock-api.com";
 const POLL_MS = 60_000;          // look for a new match every minute
 const RETRY_MS = 45_000;         // while a finished match's stats aren't published yet
@@ -500,6 +501,7 @@ const BACKFILL_STEP = 50;        // matches analysed in depth for the rating (mo
 const depth = () => Math.max(BACKFILL_STEP, +localStorage.getItem("ledger.depth") || BACKFILL_STEP);
 const BACKFILL_GAP_MS = 700;     // be gentle with the free API
 const RATING_WINDOW = 20;        // Ledger Rating = average of your last 20 analysed matches
+const HERO_RANK_MIN = 8;         // analysed games on a hero before showing its estimated rank
 const STEAM64_BASE = 76561197960265728n;
 const TEAM_NAMES = ["Hidden King", "Archmother"];
 const TIERS = [
@@ -811,6 +813,24 @@ function predictedOverall(A) {
   const preds = A.slice(0, RATING_WINDOW).map(a => predicted(a.m)).filter(Boolean).map(p => p.pred).sort((a, b) => a - b);
   return preds.length >= 3 ? {pred: preds[Math.floor(preds.length / 2)], n: preds.length} : null;
 }
+/** Median of this hero's per-match estimates across analysed history, not the last-20 overall window. */
+function heroRankEstimate(heroId, matchIds) {
+  const games = analysed().filter(a => a.me.heroId === heroId && (!matchIds || matchIds.has(a.h.match_id)));
+  const analysedN = games.length;
+  if (analysedN < HERO_RANK_MIN) {
+    const need = HERO_RANK_MIN - analysedN;
+    return {ready: false, analysed: analysedN, need, preds: 0,
+      label: `Not ready · need ${need} more analysed game${need === 1 ? "" : "s"}`};
+  }
+  const preds = games.map(a => predicted(a.m)).filter(Boolean).map(p => p.pred).sort((a, b) => a - b);
+  if (!preds.length) return {ready: false, analysed: analysedN, need: 0, preds: 0, label: noEstimateReason()};
+  return {ready: true, pred: preds[Math.floor(preds.length / 2)], n: preds.length, analysed: analysedN, need: 0};
+}
+function heroRankCell(hr) {
+  if (hr.ready) return `<b>${esc(rankName(hr.pred, true))}</b><span class="estrank muted">estimate</span>`;
+  return `<span class="muted">–</span><span class="estrank muted">${esc(hr.label)}</span>`;
+}
+const HERO_RANK_HELP = "Est. rank is an estimate from lobby strength and Team Impact after 8 analysed games on that hero. It is not an official Valve hero rank.";
 function rankCard(A) {
   const rk = state.rank && state.rank.rank ? state.rank : null;
   const actual = rk ? badgeIdx(rk.rank, rk.subrank) : null;
@@ -943,27 +963,33 @@ function renderMatches() {
 function renderHeroes() {
   const by = {};
   for (const h of filtered()) {
-    const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0, k: 0, d: 0, a: 0, souls: 0, imp: [], roles: {}, last: 0};
+    const b = by[h.hero_id] ||= {id: h.hero_id, n: 0, w: 0, k: 0, d: 0, a: 0, souls: 0, imp: [], roles: {}, last: 0, ids: new Set()};
     b.n++; if (won(h)) b.w++;
     b.k += h.player_kills; b.d += h.player_deaths; b.a += h.player_assists; b.souls += h.net_worth || 0;
     b.last = Math.max(b.last, h.start_time);
+    b.ids.add(h.match_id);
     const me = mine(getCached(h.match_id));
     if (me) { b.imp.push(me.impact); b.roles[me.role] = (b.roles[me.role] || 0) + 1; }
   }
   const rows = Object.values(by).sort((a, b) => b.n - a.n).map(b => {
     const role = Object.entries(b.roles).sort((x, y) => y[1] - x[1])[0], imp = avg(b.imp), wr = Math.round(100 * b.w / b.n);
+    const hr = heroRankEstimate(b.id, b.ids);
+    const rankTitle = hr.ready
+      ? `Estimate from lobby strength and Team Impact over ${hr.n} analysed ${hero(b.id).name} matches. Not an official Valve hero rank.`
+      : hr.label;
     return `<tr class="click" data-hero="${b.id}"><td><span class="hero">${heroImg(b.id)}<span class="hn">${esc(hero(b.id).name)}</span></span></td>
       <td>${b.n}</td><td><span class="chip ${wr > 50 ? "w" : wr < 50 ? "l" : "n"}">${wr}%</span></td>
       <td>${(b.k / b.n).toFixed(1)} / <span class="muted">${(b.d / b.n).toFixed(1)}</span> / ${(b.a / b.n).toFixed(1)}</td>
       <td>${((b.k + b.a) / Math.max(1, b.d)).toFixed(2)}</td><td>${fmt(b.souls / b.n)}</td>
       <td>${imp != null ? `<b>${Math.round(imp)}</b> <span class="muted">(${b.imp.length})</span>` : '<span class="muted">–</span>'}</td>
+      <td title="${esc(rankTitle)}">${heroRankCell(hr)}</td>
       <td>${role ? `<span class="pill ${role[0]}">${role[0]}</span>` : '<span class="muted">–</span>'}</td>
       <td class="muted">${ago(b.last)}</td></tr>`;
   }).join("");
   const root = $("#v-heroes");
   root.innerHTML = `<div style="margin-top:20px"><div class="histhead"><h3>Heroes</h3>${filtersHtml()}</div>` + deco(`<div class="tablewrap"><table class="htable">
-    <thead><tr><th style="text-align:left">Hero</th><th>Matches</th><th>Win rate</th><th>Avg K / D / A</th><th>KDA</th><th>Avg souls</th><th>Avg impact</th><th>Usual role</th><th>Last played</th></tr></thead>
-    <tbody>${rows}</tbody></table></div><div class="help">Click a hero for its page. Avg impact uses your analysed recent matches (count in brackets).</div>`) + `</div>`;
+    <thead><tr><th style="text-align:left">Hero</th><th>Matches</th><th>Win rate</th><th>Avg K / D / A</th><th>KDA</th><th>Avg souls</th><th>Avg impact</th><th>Est. rank</th><th>Usual role</th><th>Last played</th></tr></thead>
+    <tbody>${rows}</tbody></table></div><div class="help">Click a hero for its page. Avg impact uses your analysed recent matches (count in brackets). ${HERO_RANK_HELP}</div>`) + `</div>`;
   wireFilters(root);
   for (const tr of root.querySelectorAll("tr[data-hero]")) tr.onclick = () => openHero(tr.dataset.hero);
 }
@@ -1380,12 +1406,17 @@ function renderHero() {
   // average standing across your analysed games on this hero
   const per = {}; for (const a of A) for (const c of compare(a.m, a.me) || []) (per[c.key] ||= {...c, ps: [], vs: []}).ps.push(c.pct), per[c.key].vs.push(c.v);
   const cmp = Object.values(per).map(c => { const v = avg(c.vs); return {...c, v, pct: pctOf(c.d, v) ?? avg(c.ps)}; });
+  const hr = heroRankEstimate(id);
+  const rankTile = hr.ready
+    ? `<div class="tile"><div class="tl">Est. rank</div><div class="tv">${esc(rankName(hr.pred, true))}</div><div class="ts">estimate from ${hr.n} analysed match${hr.n === 1 ? "" : "es"} · lobby strength and Team Impact, not an official Valve hero rank</div></div>`
+    : `<div class="tile"><div class="tl">Est. rank</div><div class="tv">Not ready</div><div class="ts">${esc(hr.need ? `Need ${hr.need} more analysed game${hr.need === 1 ? "" : "s"} (${hr.analysed} of ${HERO_RANK_MIN} analysed)` : hr.label)}</div></div>`;
   root.innerHTML = `<div style="margin-top:20px"></div><div class="heroHead">${hh.card ? `<img src="${esc(hh.card)}" alt="">` : `<div class="heroPh"></div>`}
       <div><h2>${esc(hh.name)}</h2><div class="tiles" style="margin-top:10px">
         <div class="tile"><div class="tl">Matches</div><div class="tv">${H.length}</div></div>
         <div class="tile"><div class="tl">Win rate</div><div class="tv ${w * 2 >= H.length ? "w" : "l"}">${H.length ? Math.round(100 * w / H.length) : 0}%</div></div>
         <div class="tile"><div class="tl">KDA</div><div class="tv">${kda ? kda.toFixed(2) : "–"}</div></div>
         <div class="tile"><div class="tl">Avg impact</div><div class="tv">${A.length ? Math.round(avg(A.map(a => a.me.impact))) : "–"}</div><div class="ts">${Object.entries(roles).map(([r, n]) => `${n} ${r}`).join(" · ")}</div></div>
+        ${rankTile}
       </div></div></div>`
     + (cmp.length ? titled(`Vs. ${esc(hh.name)} players at ${esc(state.bench.label)}`, compareBars(cmp) + `<div class="help">Your average over ${A.length} analysed ${esc(hh.name)} match${A.length === 1 ? "" : "es"}, placed among single matches of other ${esc(hh.name)} players in that rank range.</div>`) : "")
     + (topItems.length ? titled("Your usual build", `<div class="buildrow">${topItems.map(([it, n]) => `<div class="bitem"><img class="${esc(state.items[it].slot)}" src="${esc(state.items[it].img)}" alt=""><span>${esc(state.items[it].name)}</span><span class="muted">${Math.round(100 * n / A.length)}%</span></div>`).join("")}</div>`) : "")
